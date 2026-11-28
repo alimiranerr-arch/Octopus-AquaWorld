@@ -229,6 +229,27 @@ function spawnWildFish(count=48){
   }
 }
 spawnWildFish();
+// Distant reef regions make the seabed feel like an explorable ocean rather than a single tank.
+const regionCenters=[[-92,-82],[-55,76],[82,-68],[104,74],[0,112],[-118,28],[52,18],[0,-105]];
+const reefRockMat=new THREE.MeshStandardMaterial({color:0x426f78,roughness:.95});
+const reefCoralMats=[0xff7eae,0x7be2c5,0xffc16c,0xa99bff].map(color=>new THREE.MeshStandardMaterial({color,roughness:.62}));
+regionCenters.forEach(([cx,cz],ri)=>{
+  for(let n=0;n<24;n++){
+    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*1.5,0),reefRockMat);
+    rock.position.set(cx+(Math.random()-.5)*25,-2.2+Math.random()*.12,cz+(Math.random()-.5)*25);
+    rock.scale.set(1.2,.45+Math.random()*.6,1);scene.add(rock);
+  }
+  for(let n=0;n<15;n++){
+    const height=1+Math.random()*3,mat=reefCoralMats[(n+ri)%reefCoralMats.length];
+    const coral=new THREE.Mesh(new THREE.CylinderGeometry(.08,.28,height,7),mat);
+    coral.position.set(cx+(Math.random()-.5)*22,-2.2+height/2,cz+(Math.random()-.5)*22);
+    coral.rotation.z=(Math.random()-.5)*.35;scene.add(coral);
+  }
+});
+const deepRuin=new THREE.Group();
+const ruinStone=new THREE.MeshStandardMaterial({color:0x285c70,roughness:.92});
+for(let i=0;i<6;i++){const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.65,.9,5+(i%3),9),ruinStone);pillar.position.set((i-2.5)*3,-.1,-95);deepRuin.add(pillar)}
+const ruinArch=new THREE.Mesh(new THREE.TorusGeometry(9,.65,10,32,Math.PI),ruinStone);ruinArch.position.set(0,3,-95);ruinArch.rotation.z=Math.PI;deepRuin.add(ruinArch);scene.add(deepRuin);
 const oceanHud=document.createElement("div");oceanHud.id="ocean-explorer-hud";
 oceanHud.innerHTML='<b>🌊 AÇIK OKYANUS</b><span id="ocean-score">Skor: '+(state.score||0)+'</span><small>WASD / ok tuşları · Fareyle yönlendir · Küçük balıkları ye</small>';
 document.body.appendChild(oceanHud);

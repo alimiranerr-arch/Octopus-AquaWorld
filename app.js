@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 const catalog=[
-{id:"gold",name:"Japon Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xffa72c},{id:"clown",name:"Palyaço Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xff7b22},{id:"betta",name:"Beta Balığı",emoji:"🐟",rarity:"Nadir",price:120,color:0x176fe9},{id:"seahorse",name:"Denizatı",emoji:"🐉",rarity:"Nadir",price:160,color:0xffc34e},{id:"axolotl",name:"Axolotl",emoji:"🩷",rarity:"Epik",price:280,color:0xf4a6ca},{id:"octopus",name:"Ahtapot",emoji:"🐙",rarity:"Epik",price:350,color:0xff6c7c},{id:"ray",name:"Vatoz",emoji:"🪽",rarity:"Efsanevi",price:520,color:0x6579bd},{id:"shark",name:"Köpek Balığı",emoji:"🦈",rarity:"Efsanevi",price:700,color:0x7797b4},{id:"turtle",name:"Deniz Kaplumbağası",emoji:"🐢",rarity:"Nadir",price:190,color:0x56ad75},{id:"jelly",name:"Denizanası",emoji:"🪼",rarity:"Epik",price:420,color:0xd58bff},{id:"dragon",name:"Ejderha Balığı",emoji:"🐉",rarity:"Mitik",price:950,color:0xd85b4e},{id:"crystal",name:"Kristal Balık",emoji:"💎",rarity:"Gizemli",price:1200,color:0x67e9f2}];
+{id:"gold",name:"Japon Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xffa72c,bodyScale:.72,growthRate:1},{id:"clown",name:"Palyaço Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xff7b22,bodyScale:.62,growthRate:1.05},{id:"betta",name:"Beta Balığı",emoji:"🐟",rarity:"Nadir",price:120,color:0x176fe9,bodyScale:.58,growthRate:.8},{id:"seahorse",name:"Denizatı",emoji:"🐉",rarity:"Nadir",price:160,color:0xffc34e,bodyScale:.48,growthRate:.65},{id:"axolotl",name:"Axolotl",emoji:"🩷",rarity:"Epik",price:280,color:0xf4a6ca,bodyScale:.68,growthRate:.7},{id:"octopus",name:"Ahtapot",emoji:"🐙",rarity:"Epik",price:350,color:0xff6c7c,bodyScale:.82,growthRate:.65},{id:"ray",name:"Vatoz",emoji:"🪽",rarity:"Efsanevi",price:520,color:0x6579bd,bodyScale:1.25,growthRate:.7},{id:"shark",name:"Köpek Balığı",emoji:"🦈",rarity:"Efsanevi",price:700,color:0x7797b4,bodyScale:1.5,growthRate:.6},{id:"turtle",name:"Deniz Kaplumbağası",emoji:"🐢",rarity:"Nadir",price:190,color:0x56ad75,bodyScale:1.15,growthRate:.55},{id:"jelly",name:"Denizanası",emoji:"🪼",rarity:"Epik",price:420,color:0xd58bff,bodyScale:.85,growthRate:.5},{id:"dragon",name:"Ejderha Balığı",emoji:"🐉",rarity:"Mitik",price:950,color:0xd85b4e,bodyScale:1.1,growthRate:.55},{id:"crystal",name:"Kristal Balık",emoji:"💎",rarity:"Gizemli",price:1200,color:0x67e9f2,bodyScale:.9,growthRate:.5}];
 const initial={coins:12450,gems:320,food:85,level:12,xp:820,xpMax:1500,pets:[{id:"gold",name:"Altın",level:8},{id:"clown",name:"Mercan",level:5},{id:"betta",name:"Maviş",level:4},{id:"turtle",name:"Zeytin",level:3}],fedToday:3,coinsToday:750,boughtToday:0};
 let state;try{state={...initial,...JSON.parse(localStorage.getItem("octopus-game-v2")||"{}")};if(!Array.isArray(state.pets))state.pets=initial.pets}catch{state={...initial,pets:initial.pets.map(x=>({...x}))}}
 const $=id=>document.getElementById(id), getPet=id=>catalog.find(x=>x.id===id);
@@ -14,7 +15,7 @@ function closeModal(){$("modal").classList.add("hidden")}
 function petCards(){return state.pets.map(p=>{const c=getPet(p.id);return '<div class="pet-card"><div class="pet-emoji">'+c.emoji+'</div><b>'+p.name+'</b><small>'+c.name+' · Seviye '+p.level+'</small></div>'}).join("")}
 function showPets(){modal("Pet Koleksiyonum",'<p>Akvaryumundaki dostların ve gelişim seviyeleri.</p><div class="modal-grid">'+petCards()+'</div><button class="modal-main-button" data-action="shop">Yeni pet keşfet</button>')}
 function showShop(){const owned=state.pets.map(p=>p.id);const items=catalog.filter(c=>!owned.includes(c.id));modal("Okyanus Mağazası",'<p>Yeni bir dost seç. Her pet akvaryumuna katılır!</p><div class="modal-grid">'+items.map(c=>'<div class="pet-card"><div class="pet-emoji">'+c.emoji+'</div><b>'+c.name+'</b><small>'+c.rarity+' · '+c.price.toLocaleString("tr-TR")+' coin</small><button data-buy="'+c.id+'">Satın al</button></div>').join("")+'</div>')}
-function buy(id){const c=getPet(id);if(!c)return;if(state.coins<c.price)return toast("Yeterli paran yok!");state.coins-=c.price;state.coinsToday+=c.price;state.pets.push({id,name:c.name,level:1});state.boughtToday++;addFish(id);save();showShop();toast(c.name+" akvaryumuna katıldı!")}
+function buy(id){const c=getPet(id);if(!c)return;if(state.coins<c.price)return toast("Yeterli paran yok!");state.coins-=c.price;state.coinsToday+=c.price;state.pets.push({id,name:c.name,level:1,growth:0});state.boughtToday++;addFish(id,state.pets[state.pets.length-1]);save();showShop();toast(c.name+" akvaryumuna katıldı!")}
 function showMissions(){modal("Günlük Görevler",'<div class="modal-list"><div>🐟 5 balık besle <b>'+Math.min(5,state.fedToday)+'/5</b></div><div>🪙 1000 para kazan <b>'+Math.min(1000,state.coinsToday)+'/1000</b></div><div>🐠 Yeni bir pet al <b>'+Math.min(1,state.boughtToday)+'/1</b></div></div><p>Görev ilerlemen bu cihazda otomatik kaydedilir.</p>')}
 function action(name){switch(name){case"pets":showPets();break;case"shop":case"catch":showShop();break;case"feed":feed();break;case"missions":showMissions();break;case"rewards":modal("Günlük Ödüller",'<p>Her gün akvaryumuna uğra, ödüllerini topla.</p><div class="modal-list"><div>Günlük giriş ödülü <b>+250 coin</b></div><div>5 besleme tamamla <b>+100 gem</b></div></div><button class="modal-main-button" id="claim">Giriş ödülünü al</button>');$("claim").onclick=()=>{if(localStorage.getItem("octopus-reward-date")===new Date().toDateString())return toast("Bugünkü ödülünü zaten aldın.");localStorage.setItem("octopus-reward-date",new Date().toDateString());state.coins+=250;save();closeModal();toast("+250 coin kazandın!")};break;case"settings":modal("Ayarlar",'<div class="modal-list"><div>Ses efektleri <b>Açık</b></div><div>Grafik kalitesi <b>Yüksek</b></div><div>Kayıt <b>Bu cihazda</b></div></div><p>Oyun ilerlemen bu tarayıcıda saklanır.</p>');break;case"admin":modal("Yönetim Paneli",'<p>Yönetici araçları yalnızca güvenli sunucu doğrulaması ve yetkili yönetici hesabı bağlandığında açılacaktır.</p><div class="modal-list"><div>Oyun durumu <b>Aktif</b></div><div>Pet türü <b>12</b></div><div>Güvenli yönetici erişimi <b>Kurulmadı</b></div></div>');break;case"aquarium":modal("Akvaryum",'<p>Canlı akvaryumun şu anda ekranda. Balıkların kendi rotalarında yüzüyor.</p><div class="modal-list"><div>Su sıcaklığı <b>24°C</b></div><div>Su kalitesi <b>Mükemmel</b></div><div>Canlı sayısı <b>'+state.pets.length+'</b></div></div>');break;case"inventory":modal("Envanter",'<div class="modal-list"><div>🐟 Balık maması <b>'+state.food+'</b></div><div>🪙 Altın para <b>'+state.coins+'</b></div><div>💎 Elmas <b>'+state.gems+'</b></div></div>');break;case"events":modal("Okyanus Etkinliği",'<p>Etkinlik başladı! Nadir balık yakalama şansı iki katına çıktı.</p><div class="modal-list"><div>Etkinlik süresi <b>2g 14s</b></div><div>Özel ödül <b>Gizemli yumurta</b></div></div>');break}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b){document.querySelectorAll(".side-btn").forEach(x=>x.classList.toggle("active",x===b));action(b.dataset.action);return}const buyBtn=e.target.closest("[data-buy]");if(buyBtn)buy(buyBtn.dataset.buy)});
@@ -31,10 +32,65 @@ const ruinsMat=new THREE.MeshStandardMaterial({color:0x236b86,roughness:.9});for
 const coralColors=[0xff7bb4,0xf3a5e8,0x76e4b9,0xffb65e,0x9b8bff];for(let i=0;i<60;i++){const x=(Math.random()-.5)*23,z=-3.4+Math.random()*1.7,h=.3+Math.random()*1.3;const mat=new THREE.MeshStandardMaterial({color:coralColors[i%coralColors.length],roughness:.6});const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.12,h,7),mat);stem.position.set(x,-2.15+h/2,z);stem.rotation.z=(Math.random()-.5)*.45;scene.add(stem);for(let j=0;j<3;j++){const branch=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.08,8,7),mat);branch.position.set(x+(Math.random()-.5)*.35,-2.15+h*.75+Math.random()*.3,z);scene.add(branch)}}
 const plants=[];for(let i=0;i<26;i++){const g=new THREE.Group(),x=(Math.random()-.5)*22,z=-1.5+Math.random()*2;for(let j=0;j<3;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.17,.95,7),new THREE.MeshStandardMaterial({color:j%2?0x31c78c:0x77ce65}));leaf.position.set((j-1)*.17,.35,0);leaf.rotation.z=(j-1)*-.3;g.add(leaf)}g.position.set(x,-2.15,z);scene.add(g);plants.push(g)}
 const fish=[],bubbleList=[];for(let i=0;i<100;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.055,8,8),new THREE.MeshBasicMaterial({color:0xc5faff,transparent:true,opacity:.5}));b.position.set((Math.random()-.5)*24,-2+Math.random()*11,-3+Math.random()*5);scene.add(b);bubbleList.push(b)}
-function makeFish(id,index=0){const c=getPet(id)||catalog[0],g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:c.color,roughness:.3,metalness:.08}),body=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),mat);body.scale.set(1.35,.72,.68);g.add(body);const tail=new THREE.Mesh(new THREE.ConeGeometry(.38,.7,3),mat);tail.rotation.z=-Math.PI/2;tail.position.x=-.88;g.add(tail);const fin=new THREE.Mesh(new THREE.ConeGeometry(.2,.38,3),mat);fin.position.set(-.1,.43,0);fin.rotation.z=Math.PI;g.add(fin);const eyeMat=new THREE.MeshBasicMaterial({color:0x07182d});for(const z of [-.34,.34]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),eyeMat);eye.position.set(.48,.12,z);g.add(eye)}g.scale.setScalar(.75+Math.random()*.55);g.position.set((Math.random()-.5)*11,Math.random()*3-.3,(Math.random()-.5)*3);g.userData={origin:g.position.clone(),phase:Math.random()*6,boost:0,speed:.45+Math.random()*.3};scene.add(g);fish.push(g)}
-function addFish(id){makeFish(id,fish.length)}
-state.pets.forEach(p=>makeFish(p.id));
+const gltfLoader=new GLTFLoader();
+const modelMixers=[];
+function fishBodyGeometry(){
+  const rings=38,segments=32,positions=[],indices=[],uvs=[];
+  for(let i=0;i<=rings;i++){
+    const u=i/rings,x=-1.05+u*2.05;
+    const profile=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.72);
+    const taper=.78+.35*u;
+    for(let j=0;j<=segments;j++){
+      const a=j/segments*Math.PI*2;
+      positions.push(x,Math.cos(a)*.47*profile*taper,Math.sin(a)*.34*profile*taper);
+      uvs.push(u,j/segments);
+    }
+  }
+  for(let i=0;i<rings;i++)for(let j=0;j<segments;j++){
+    const a=i*(segments+1)+j,b=a+segments+1;
+    indices.push(a,b,a+1,b,b+1,a+1);
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;
+}
+function finMesh(points,material,z=0){
+  const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);shape.closePath();
+  const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,16),material);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;return mesh;
+}
+function makeFish(id,petData=null){
+  const c=getPet(id)||catalog[0],root=new THREE.Group(),procedural=new THREE.Group();
+  const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.27,metalness:.02,clearcoat:.8,clearcoatRoughness:.22});
+  const finMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.32,transparent:true,opacity:.94,side:THREE.DoubleSide,clearcoat:.55});
+  const body=new THREE.Mesh(fishBodyGeometry(),bodyMat);procedural.add(body);
+  const tail=finMesh([[-1.0,0],[-1.72,.62],[-1.55,.08],[-1.72,-.54]],finMat);procedural.add(tail);
+  const dorsal=finMesh([[-.48,.32],[-.12,.88],[.32,.42]],finMat);procedural.add(dorsal);
+  const anal=finMesh([[-.45,-.29],[.02,-.72],[.38,-.34]],finMat);procedural.add(anal);
+  for(const side of [-1,1]){
+    const pectoral=finMesh([[.12,-.03],[.48,-.35],[.04,-.4]],finMat,side*.3);pectoral.rotation.y=side*.18;procedural.add(pectoral);
+    const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),new THREE.MeshPhysicalMaterial({color:0xf7f5e9,roughness:.2}));
+    eyeWhite.position.set(.69,.12,side*.245);procedural.add(eyeWhite);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),new THREE.MeshStandardMaterial({color:0x07111b,roughness:.12}));
+    pupil.position.set(.72,.12,side*.29);procedural.add(pupil);
+    const gill=new THREE.Mesh(new THREE.TorusGeometry(.19,.012,6,28,Math.PI*.78),new THREE.MeshStandardMaterial({color:0x5a3b32,roughness:.65}));
+    gill.position.set(.35,0,side*.28);gill.rotation.y=side*Math.PI/2;gill.rotation.z=-.45;procedural.add(gill);
+  }
+  root.add(procedural);
+  const speciesScale=c.bodyScale||.7,level=Math.max(1,petData?.level||1),growth= Math.min(1,(.62+Math.min(level,20)/20*.38));
+  root.scale.setScalar(speciesScale*growth);
+  root.position.set((Math.random()-.5)*10,Math.random()*2.6-.3,(Math.random()-.5)*2.4);
+  root.userData={origin:root.position.clone(),phase:Math.random()*6,boost:0,speed:.35+Math.random()*.3,petData,speciesScale,procedural,modelRoot:null,mixer:null};
+  scene.add(root);fish.push(root);
+  // Blender'dan dışa aktarılan tür modeli varsa otomatik yüklenir; yoksa ayrıntılı prosedürel model kullanılır.
+  gltfLoader.load("./assets/models/"+id+".glb",gltf=>{
+    const model=gltf.scene;model.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),maxDim=Math.max(size.x,size.y,size.z)||1;
+    model.scale.setScalar(2.25/maxDim);model.position.set(0,0,0);
+    root.remove(procedural);root.add(model);root.userData.modelRoot=model;
+    if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());root.userData.mixer=mixer;modelMixers.push(mixer)}
+  },undefined,()=>{});
+}
+function addFish(id,petData){makeFish(id,petData)}
+state.pets.forEach(p=>makeFish(p.id,p));
 const treasure=new THREE.Group(),chest=new THREE.Mesh(new THREE.BoxGeometry(1.5,.8,.8),new THREE.MeshStandardMaterial({color:0x9b4c16,metalness:.3,roughness:.5}));chest.position.y=-1.6;treasure.add(chest);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.55,.25,.86),new THREE.MeshStandardMaterial({color:0xd28a2d,metalness:.5}));lid.position.set(0,-1.15,0);treasure.add(lid);treasure.position.set(-7,-.15,1);scene.add(treasure);
-function animate(t){requestAnimationFrame(animate);const time=t*.001;fish.forEach(f=>{f.position.x=f.userData.origin.x+Math.sin(time*f.userData.speed+f.userData.phase)*1.05;f.position.y=f.userData.origin.y+Math.sin(time*.9+f.userData.phase)*.25+(f.userData.boost?.25:0);f.position.z=f.userData.origin.z+Math.cos(time*.5+f.userData.phase)*.4;f.rotation.y=Math.sin(time*.5+f.userData.phase)*.2;f.rotation.z=Math.sin(time*1.3+f.userData.phase)*.05;if(f.userData.boost)f.userData.boost=Math.max(0,f.userData.boost-.012)});bubbleList.forEach(b=>{b.position.y+=.012;if(b.position.y>7)b.position.y=-2});plants.forEach((p,i)=>p.rotation.z=Math.sin(time*.8+i)*.07);renderer.render(scene,camera)}
+function animate(t){requestAnimationFrame(animate);const time=t*.001;fish.forEach(f=>{if(f.userData.mixer)f.userData.mixer.update(.016);const p=f.userData.petData;const lv=Math.max(1,p?.level||1);const target=f.userData.speciesScale*(.62+Math.min(lv,20)/20*.38);const targetScale=target*(1+(f.userData.boost||0)*.08);f.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.025);f.position.x=f.userData.origin.x+Math.sin(time*f.userData.speed+f.userData.phase)*1.05;f.position.y=f.userData.origin.y+Math.sin(time*.9+f.userData.phase)*.25+(f.userData.boost?.25:0);f.position.z=f.userData.origin.z+Math.cos(time*.5+f.userData.phase)*.4;f.rotation.y=Math.sin(time*.5+f.userData.phase)*.2;f.rotation.z=Math.sin(time*1.3+f.userData.phase)*.05;if(f.userData.boost)f.userData.boost=Math.max(0,f.userData.boost-.012)});bubbleList.forEach(b=>{b.position.y+=.012;if(b.position.y>7)b.position.y=-2});plants.forEach((p,i)=>p.rotation.z=Math.sin(time*.8+i)*.07);renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

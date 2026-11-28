@@ -180,7 +180,8 @@ function makeFish(id,petData=null){
   root.userData={origin:root.position.clone(),phase:Math.random()*6,boost:0,speed:.35+Math.random()*.3,petData,speciesScale,procedural,tailPivot,modelRoot:null,mixer:null,followTarget:null};
   scene.add(root);fish.push(root);
   // Blender'dan dışa aktarılan tür modeli varsa otomatik yüklenir; yoksa ayrıntılı prosedürel model kullanılır.
-  const modelUrl=externalModels[id]||("./assets/models/"+id+".glb");
+  const modelUrl=externalModels[id];
+  if(!modelUrl)return;
   gltfLoader.load(modelUrl,gltf=>{
     const model=gltf.scene;model.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),maxDim=Math.max(size.x,size.y,size.z)||1;
@@ -198,7 +199,8 @@ function makeFish(id,petData=null){
     if(id==="gold")toast("Gerçek 3D balık modeli yüklendi!");
   },undefined,error=>{
     console.error("[AquaWorld] 3D model could not load:",id,modelUrl,error);
-    if(externalModels[id])toast(c.name+" modeli yüklenemedi; yedek model gösteriliyor.");
+    toast(c.name+" 3D modeli yüklenemedi; ayrıntı hata raporunda.");
+    window.OctopusOnline?.showError(error,"model");
   });
 }
 function addFish(id,petData){makeFish(id,petData)}

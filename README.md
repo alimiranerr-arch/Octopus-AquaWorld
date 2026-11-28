@@ -31,7 +31,7 @@ Online player discovery requires a verified account. Presence is considered acti
 Each report includes a plain-language explanation, diagnostic direction, technical error detail, URL, timestamp and (when available) stack trace.
 
 ## 3D model sources
-Selected GLB models are served from Mint's free model library under CC0 1.0. The models are embedded-texture GLB files. Species without an external GLB use the in-code procedural 3D model.
+Selected GLB models are served from Mint's free model library under CC0 1.0. The goldfish uses the animated Goldfish GLB by vinish.dev under CC BY 4.0; credit is required. Species without an external GLB use the in-code procedural 3D model.
 
 ## Run locally
 Serve this directory with any static web server (for example `python -m http.server 8000`) and open `http://localhost:8000`.

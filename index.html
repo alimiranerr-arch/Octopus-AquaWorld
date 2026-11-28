@@ -1,11 +1,52 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07182c"><title>OCTOPUS — AquaWorld</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body><header class="top"><a class="brand" href="#"><span>◉</span><b>OCTOPUS<small>A Q U A W O R L D</small></b></a><div class="wallet"><span>✦ <b id="coins">250</b> <small>COIN</small></span><span>◆ <b id="gems">12</b> <small>GEM</small></span></div></header>
-<main><section class="intro"><div><small class="eyebrow">YOUR PRIVATE OCEAN</small><h1>Biraz <em>derinlere</em> in.</h1><p>Kendi su altı dünyanı kur, dostlarını büyüt ve keşfet.</p></div><aside><small>AKVARYUM SEVİYESİ</small><strong>01</strong><div class="progress"><i></i></div><small>120 / 300 XP</small></aside></section>
-<section class="tank"><div class="tank-head"><span><b class="live">● CANLI AKVARYUM</b>　Mavi Lagün · Ana yaşam alanı</span><button id="decorate">✧ Akvaryumu düzenle</button></div><div id="scene"><div id="loading">Su altı dünyası hazırlanıyor…</div><div class="hud"><span>🌡 24°C</span><span>◉ Su kalitesi: Mükemmel</span><span id="fishCount">🐟 2 canlı</span></div></div><div class="tank-foot"><div><b>İlk akvaryumun</b><small>Balıklarını besle, büyümelerini izle.</small></div><button class="primary" id="feed">✦ Balıkları besle <small>− 5</small></button></div></section>
-<nav><button class="tab active" data-tab="home">◈ Genel Bakış</button><button class="tab" data-tab="pets">🐠 Pet koleksiyonu</button><button class="tab" data-tab="shop">✧ Mağaza</button><button class="tab" data-tab="missions">⚑ Görevler</button></nav>
-<section id="home" class="panel"><div class="heading"><div><small class="eyebrow">YOUR AQUATIC FAMILY</small><h2>Canlıların</h2></div><button class="link" data-go="pets">Tümünü gör →</button></div><div id="homePets" class="grid"></div></section>
-<section id="pets" class="panel hidden"><div class="heading"><div><small class="eyebrow">COLLECTION</small><h2>Pet koleksiyonu</h2></div><small id="collectionCount"></small></div><div id="allPets" class="grid"></div></section>
-<section id="shop" class="panel hidden"><div class="heading"><div><small class="eyebrow">DISCOVER SOMETHING NEW</small><h2>Mağaza</h2></div><small>Yeni dostlarla tanış</small></div><div id="shopGrid" class="grid shop-grid"></div></section>
-<section id="missions" class="panel hidden"><div class="heading"><div><small class="eyebrow">SMALL STEPS, BIG OCEAN</small><h2>Günlük görevler</h2></div></div><div class="mission">🍃 <span><b>İlk öğün</b><small>Balıklarını bir kez besle</small></span><strong id="feedTask">0/1</strong><i>+25 ✦</i></div><div class="mission">🐟 <span><b>Yeni bir dost</b><small>Mağazadan bir pet edin</small></span><strong id="buyTask">0/1</strong><i>+40 ✦</i></div><div class="mission">🌊 <span><b>Okyanus bakımı</b><small>Akvaryumunu ziyaret et</small></span><strong>✓</strong><i>+15 ✦</i></div></section></main>
-<footer><b>OCTOPUS · AQUAWORLD</b><span>Bir küçük dünya, sonsuz keşif.</span><button id="admin">Yönetim merkezi</button></footer><div id="toast"></div><div id="modal" class="hidden"><article><button id="close">×</button><div id="modalBody"></div></article></div><script type="module" src="app.js"></script></body></html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0576b8">
+<title>OCTOPUS AquaWorld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game-shell">
+  <div id="ocean-scene" aria-label="Canlı su altı akvaryumu"><div class="scene-glow"></div><div id="loading">Okyanus hazırlanıyor…</div></div>
+  <header class="topbar">
+    <section class="player-card">
+      <div class="avatar"><span>🐠</span><i>♛</i></div>
+      <div class="player-info"><b>Octopus Player</b><strong>Seviye <span id="level">12</span></strong><div class="xp-track"><i id="xp-fill"></i></div><small><span id="xp">820</span> / <span id="xp-max">1500</span> XP</small></div>
+    </section>
+    <div class="wallet">
+      <button class="currency coin" data-currency="coins"><span class="currency-icon">★</span><b id="coins">12,450</b><i>＋</i></button>
+      <button class="currency gem" data-currency="gems"><span class="currency-icon">◆</span><b id="gems">320</b><i>＋</i></button>
+      <button class="currency food" data-currency="food"><span class="currency-icon">🥫</span><b id="food">85</b><i>＋</i></button>
+    </div>
+    <div class="top-actions">
+      <button class="top-action" data-action="rewards"><span>🎁</span><b>Ödüller</b></button>
+      <button class="top-action" data-action="missions"><span>🏆</span><b>Görevler</b></button>
+      <button class="top-action" data-action="shop"><span>🏬</span><b>Mağaza</b></button>
+      <button class="top-action" data-action="settings"><span>⚙️</span><b>Ayarlar</b></button>
+    </div>
+  </header>
+  <nav class="side-menu">
+    <button class="side-btn active" data-action="pets"><span>🐠</span><b>Petler</b></button>
+    <button class="side-btn" data-action="aquarium"><span>🏡</span><b>Akvaryum</b></button>
+    <button class="side-btn" data-action="inventory"><span>👜</span><b>Envanter</b></button>
+    <button class="side-btn" data-action="events"><span>⭐</span><b>Etkinlikler</b></button>
+    <button class="side-btn" data-action="admin"><span>📊</span><b>Admin<br>Paneli</b></button>
+  </nav>
+  <aside class="daily-panel">
+    <div class="daily-title">Günlük Görevler <span>🎁</span></div>
+    <div class="daily-row"><i id="task-feed">✓</i><span>5 balık besle (<b id="feed-progress">3</b>/5)</span></div>
+    <div class="daily-row"><i id="task-coins">✓</i><span>1000 para kazan (<b id="coin-progress">750</b>/1000)</span></div>
+    <div class="daily-row"><i id="task-pet">✓</i><span>Yeni bir pet al (<b id="pet-progress">0</b>/1)</span></div>
+  </aside>
+  <div class="event-banner"><span>📣</span><div><b>Etkinlik Başladı!</b><small>Nadir balık yakalama şansı %2 kat arttı!</small></div><strong>🕒 2g 14s</strong></div>
+  <div class="bottom-actions">
+    <button class="game-button blue" data-action="catch"><span>🐟</span><b>Balık Al</b></button>
+    <button class="game-button blue" data-action="pets"><span>🐾</span><b>Petler</b></button>
+    <button class="game-button feed-button" data-action="feed"><span>🐠</span><b>Besle</b><small>(+100 XP)</small></button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="modal" class="modal hidden"><section class="modal-card"><button id="modal-close" class="modal-close">×</button><div id="modal-content"></div></section></div>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>

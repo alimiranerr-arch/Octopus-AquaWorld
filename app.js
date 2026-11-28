@@ -48,6 +48,30 @@ const plants=[];for(let i=0;i<26;i++){const g=new THREE.Group(),x=(Math.random()
 const fish=[],bubbleList=[];for(let i=0;i<100;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.055,8,8),new THREE.MeshBasicMaterial({color:0xc5faff,transparent:true,opacity:.5}));b.position.set((Math.random()-.5)*24,-2+Math.random()*11,-3+Math.random()*5);scene.add(b);bubbleList.push(b)}
 const gltfLoader=new GLTFLoader();
 const modelMixers=[];
+function makeFishTexture(color,id){
+  const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=512;
+  const ctx=canvas.getContext("2d");
+  const base=ctx.createLinearGradient(0,0,0,512);base.addColorStop(0,"#ffffff");base.addColorStop(.48,"#dcecf0");base.addColorStop(1,"#829da8");ctx.fillStyle=base;ctx.fillRect(0,0,1024,512);
+  // Fine overlapping scale pattern, individually shaded for a pearlescent skin.
+  for(let row=-1;row<25;row++)for(let col=-1;col<49;col++){
+    const x=col*23+(row%2)*11.5,y=row*22;
+    const shade=(Math.sin(col*2.17+row*.71)+1)*.5;
+    ctx.beginPath();ctx.ellipse(x,y,13.5,10.5,.08,0,Math.PI);
+    ctx.strokeStyle="rgba(18,55,72,"+(.07+shade*.09)+")";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(x-2,y-2,8,4,-.2,Math.PI,Math.PI*2);
+    ctx.strokeStyle="rgba(255,255,255,.20)";ctx.lineWidth=1.5;ctx.stroke();
+  }
+  // Subtle mottling and species-specific markings.
+  for(let i=0;i<180;i++){const x=(i*193)%1024,y=(i*317)%512,r=2+(i%7)*1.4;ctx.fillStyle="rgba(20,45,60,"+(0.018+(i%4)*.009)+")";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+  if(id==="gold"||id==="dragon"){
+    for(let i=0;i<95;i++){const x=(i*137)%1024,y=(i*83)%512;ctx.fillStyle="rgba(255,255,255,.12)";ctx.beginPath();ctx.ellipse(x,y,4+i%5,2+i%3,.4,0,Math.PI*2);ctx.fill()}
+  }
+  if(id==="shark"){const g=ctx.createLinearGradient(0,0,0,512);g.addColorStop(0,"rgba(20,42,60,.34)");g.addColorStop(.48,"rgba(20,42,60,.05)");g.addColorStop(.52,"rgba(255,255,255,.30)");g.addColorStop(1,"rgba(255,255,255,.18)");ctx.fillStyle=g;ctx.fillRect(0,0,1024,512)}
+  if(id==="betta"||id==="crystal"){
+    for(let i=0;i<150;i++){const x=(i*71)%1024,y=(i*149)%512;ctx.fillStyle=id==="betta"?"rgba(125,220,255,.32)":"rgba(255,255,255,.48)";ctx.beginPath();ctx.arc(x,y,1.2+i%3,0,Math.PI*2);ctx.fill()}
+  }
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.ClampToEdgeWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
 function fishBodyGeometry(){
   const rings=38,segments=32,positions=[],indices=[],uvs=[];
   for(let i=0;i<=rings;i++){
@@ -72,11 +96,11 @@ function finMesh(points,material,z=0){
 }
 function makeFish(id,petData=null){
   const c=getPet(id)||catalog[0],root=new THREE.Group(),procedural=new THREE.Group();
-  const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.27,metalness:.02,clearcoat:.8,clearcoatRoughness:.22});
+  const skinTexture=makeFishTexture(c.color,id);\n  const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,map:skinTexture,bumpMap:skinTexture,bumpScale:.025,roughness:.25,metalness:.035,clearcoat:1,clearcoatRoughness:.16});
   const finMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.32,transparent:true,opacity:.94,side:THREE.DoubleSide,clearcoat:.55});
   const body=new THREE.Mesh(fishBodyGeometry(),bodyMat);procedural.add(body);
   // Kuyruk, sırt ve alt yüzgeçler
-  const tail=finMesh([[-1.0,0],[-1.78,.72],[-1.62,.12],[-1.78,-.66]],finMat);procedural.add(tail);
+  const tailPivot=new THREE.Group();tailPivot.position.x=-.98;procedural.add(tailPivot);\n  const tail=finMesh([[0,0],[-.78,.72],[-.62,.12],[-.78,-.66]],finMat);tailPivot.add(tail);
   const dorsal=finMesh([[-.58,.31],[-.32,.68],[-.05,.92],[.22,.47],[.42,.34]],finMat);procedural.add(dorsal);
   const anal=finMesh([[-.48,-.3],[-.12,-.62],[.18,-.68],[.42,-.34]],finMat);procedural.add(anal);
   // Yüzgeç ışınları: ince, yarı saydam çizgiler
@@ -142,7 +166,7 @@ function makeFish(id,petData=null){
   const speciesScale=c.bodyScale||.7,level=Math.max(1,petData?.level||1),growth= Math.min(1,(.62+Math.min(level,20)/20*.38));
   root.scale.setScalar(speciesScale*growth);
   root.position.set((Math.random()-.5)*10,Math.random()*2.6-.3,(Math.random()-.5)*2.4);
-  root.userData={origin:root.position.clone(),phase:Math.random()*6,boost:0,speed:.35+Math.random()*.3,petData,speciesScale,procedural,modelRoot:null,mixer:null};
+  root.userData={origin:root.position.clone(),phase:Math.random()*6,boost:0,speed:.35+Math.random()*.3,petData,speciesScale,procedural,tailPivot,modelRoot:null,mixer:null};
   scene.add(root);fish.push(root);
   // Blender'dan dışa aktarılan tür modeli varsa otomatik yüklenir; yoksa ayrıntılı prosedürel model kullanılır.
   gltfLoader.load("./assets/models/"+id+".glb",gltf=>{
@@ -157,6 +181,6 @@ function addFish(id,petData){makeFish(id,petData)}
 state.pets.forEach(p=>makeFish(p.id,p));
 const treasure=new THREE.Group(),chest=new THREE.Mesh(new THREE.BoxGeometry(1.5,.8,.8),new THREE.MeshStandardMaterial({color:0x9b4c16,metalness:.3,roughness:.5}));chest.position.y=-1.6;treasure.add(chest);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.55,.25,.86),new THREE.MeshStandardMaterial({color:0xd28a2d,metalness:.5}));lid.position.set(0,-1.15,0);treasure.add(lid);treasure.position.set(-7,-.15,1);scene.add(treasure);
 let firstFrame=false;
-function animate(t){requestAnimationFrame(animate);const time=t*.001;fish.forEach(f=>{if(f.userData.mixer)f.userData.mixer.update(.016);const p=f.userData.petData;const lv=Math.max(1,p?.level||1);const target=f.userData.speciesScale*(.62+Math.min(lv,20)/20*.38);const targetScale=target*(1+(f.userData.boost||0)*.08);f.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.025);f.position.x=f.userData.origin.x+Math.sin(time*f.userData.speed+f.userData.phase)*1.05;f.position.y=f.userData.origin.y+Math.sin(time*.9+f.userData.phase)*.25+(f.userData.boost?.25:0);f.position.z=f.userData.origin.z+Math.cos(time*.5+f.userData.phase)*.4;f.rotation.y=Math.sin(time*.5+f.userData.phase)*.2;f.rotation.z=Math.sin(time*1.3+f.userData.phase)*.05;if(f.userData.boost)f.userData.boost=Math.max(0,f.userData.boost-.012)});bubbleList.forEach(b=>{b.position.y+=.012;if(b.position.y>7)b.position.y=-2});plants.forEach((p,i)=>p.rotation.z=Math.sin(time*.8+i)*.07);renderer.render(scene,camera);if(!firstFrame){firstFrame=true;const loading=$("loading");if(loading)loading.remove()}}
+function animate(t){requestAnimationFrame(animate);const time=t*.001;fish.forEach(f=>{if(f.userData.mixer)f.userData.mixer.update(.016);const p=f.userData.petData;const lv=Math.max(1,p?.level||1);const target=f.userData.speciesScale*(.62+Math.min(lv,20)/20*.38);const targetScale=target*(1+(f.userData.boost||0)*.08);f.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.025);f.position.x=f.userData.origin.x+Math.sin(time*f.userData.speed+f.userData.phase)*1.05;f.position.y=f.userData.origin.y+Math.sin(time*.9+f.userData.phase)*.25+(f.userData.boost?.25:0);f.position.z=f.userData.origin.z+Math.cos(time*.5+f.userData.phase)*.4;f.rotation.y=Math.sin(time*.5+f.userData.phase)*.2;f.rotation.z=Math.sin(time*1.3+f.userData.phase)*.05;if(f.userData.tailPivot)f.userData.tailPivot.rotation.y=Math.sin(time*5.5+f.userData.phase)*.48;if(f.userData.boost)f.userData.boost=Math.max(0,f.userData.boost-.012)});bubbleList.forEach(b=>{b.position.y+=.012;if(b.position.y>7)b.position.y=-2});plants.forEach((p,i)=>p.rotation.z=Math.sin(time*.8+i)*.07);renderer.render(scene,camera);if(!firstFrame){firstFrame=true;const loading=$("loading");if(loading)loading.remove()}}
 requestAnimationFrame(animate);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

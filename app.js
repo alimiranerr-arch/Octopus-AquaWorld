@@ -103,11 +103,13 @@ function finMesh(points,material,z=0){
 }
 function makeFish(id,petData=null){
   const c=getPet(id)||catalog[0],root=new THREE.Group(),procedural=new THREE.Group();
-  const skinTexture=makeFishTexture(c.color,id);\n  const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,map:skinTexture,bumpMap:skinTexture,bumpScale:.025,roughness:.25,metalness:.035,clearcoat:1,clearcoatRoughness:.16});
+  const skinTexture=makeFishTexture(c.color,id);
+  const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,map:skinTexture,bumpMap:skinTexture,bumpScale:.025,roughness:.25,metalness:.035,clearcoat:1,clearcoatRoughness:.16});
   const finMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.32,transparent:true,opacity:.94,side:THREE.DoubleSide,clearcoat:.55});
   const body=new THREE.Mesh(fishBodyGeometry(),bodyMat);procedural.add(body);
   // Kuyruk, sırt ve alt yüzgeçler
-  const tailPivot=new THREE.Group();tailPivot.position.x=-.98;procedural.add(tailPivot);\n  const tail=finMesh([[0,0],[-.78,.72],[-.62,.12],[-.78,-.66]],finMat);tailPivot.add(tail);
+  const tailPivot=new THREE.Group();tailPivot.position.x=-.98;procedural.add(tailPivot);
+  const tail=finMesh([[0,0],[-.78,.72],[-.62,.12],[-.78,-.66]],finMat);tailPivot.add(tail);
   const dorsal=finMesh([[-.58,.31],[-.32,.68],[-.05,.92],[.22,.47],[.42,.34]],finMat);procedural.add(dorsal);
   const anal=finMesh([[-.48,-.3],[-.12,-.62],[.18,-.68],[.42,-.34]],finMat);procedural.add(anal);
   // Yüzgeç ışınları: ince, yarı saydam çizgiler

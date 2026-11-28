@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  function verified(){return signedIn() && request.auth.token.email_verified == true;}
+  match /aquaPlayers/{uid} {
+   allow read: if verified() && (request.auth.uid == uid || resource.data.visibility == "public");
+   allow create: if verified() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.visibility == "public";
+   allow update: if verified() && request.auth.uid == uid && request.resource.data.uid == uid;
+   allow delete: if false;
+  }
+  match /aquaPrivate/{uid} {
+   allow read, create, update: if verified() && request.auth.uid == uid && request.resource.data.uid == uid;
+   allow delete: if false;
+  }
+ }
+}

@@ -8,6 +8,39 @@
 </head>
 <body>
 <div class="game-shell">
+<div id="online-panel" class="online-panel hidden" role="dialog" aria-modal="true" aria-labelledby="online-title">
+ <section class="online-card">
+  <button id="online-close" class="online-close" type="button" aria-label="Kapat">×</button>
+  <div class="online-eyebrow">OCTOPUS AQUAWORLD ONLINE</div><h2 id="online-title">Okyanusa bağlan 🌐</h2>
+  <p class="online-muted">Hesabınla giriş yap, ilerlemeni buluta kaydet ve diğer oyuncuların akvaryumlarını keşfet.</p>
+  <div id="online-auth">
+   <form id="online-form">
+    <label id="online-name-wrap">Oyuncu adı<input id="online-name" maxlength="16" minlength="3" placeholder="Örn. DenizKralı"></label>
+    <label>E-posta<input id="online-email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
+    <label>Şifre<input id="online-password" type="password" minlength="6" autocomplete="current-password" required placeholder="En az 6 karakter"></label>
+    <button id="online-submit" class="online-primary" type="submit">Hesap oluştur</button>
+   </form>
+   <button id="online-mode" class="online-link" type="button">Zaten hesabım var, giriş yap</button>
+  </div>
+  <div id="online-account" class="hidden">
+   <p id="online-status" class="online-status"></p>
+   <div class="online-account-actions"><button id="online-sync" class="online-primary" type="button">Buluta kaydet</button><button id="online-logout" class="online-secondary" type="button">Çıkış yap</button></div>
+   <h3>Şu anda çevrim içi oyuncular</h3><div id="online-players" class="online-players"><p class="online-muted">Oyuncular yükleniyor…</p></div>
+  </div>
+  <div id="online-error" class="online-error hidden" role="alert"></div>
+  <div class="online-foot">Hesap ve oyun kayıtları Hako altyapısındaki Firebase üzerinde saklanır.</div>
+ </section>
+</div>
+<div id="aqua-error-panel" class="aqua-error-panel hidden" role="alertdialog" aria-modal="true">
+ <section class="aqua-error-card"><button id="aqua-error-close" class="online-close" type="button">×</button>
+ <div class="online-eyebrow">AQUAWORLD HATA ANALİZİ</div><h2 id="aqua-error-title">Bir sorun oluştu</h2>
+ <p id="aqua-error-message"></p><div class="aqua-error-code" id="aqua-error-code"></div>
+ <pre id="aqua-error-analysis"></pre><div class="online-account-actions">
+ <button id="aqua-error-support" class="online-primary" type="button">HakoSupport'a bildir</button>
+ <button id="aqua-error-copy" class="online-secondary" type="button">Raporu kopyala</button></div>
+ </section>
+</div>
+
   <div id="ocean-scene" aria-label="Canlı su altı akvaryumu"><div class="scene-glow"></div><div id="loading">Okyanus hazırlanıyor…</div></div>
   <header class="topbar">
     <section class="player-card">
@@ -23,6 +56,7 @@
       <button class="top-action" data-action="rewards"><span>🎁</span><b>Ödüller</b></button>
       <button class="top-action" data-action="missions"><span>🏆</span><b>Görevler</b></button>
       <button class="top-action" data-action="shop"><span>🏬</span><b>Mağaza</b></button>
+      <button class="top-action" data-action="online"><span>🌐</span><b>Çevrim içi</b></button>
       <button class="top-action" data-action="settings"><span>⚙️</span><b>Ayarlar</b></button>
     </div>
   </header>
@@ -49,5 +83,6 @@
   <div id="modal" class="modal hidden"><section class="modal-card"><button id="modal-close" class="modal-close">×</button><div id="modal-content"></div></section></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="app.js?v=20261128-3"></script>
+<script type="module" src="app.js?v=20261128-4"></script>
+<script type="module" src="online.js?v=20261128-1"></script>
 </body></html>

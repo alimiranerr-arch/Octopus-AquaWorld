@@ -43,7 +43,7 @@ window.OctopusOnline={open,syncCloud,showError,report:async()=>{if(!lastErrorRep
 $("aqua-error-close").onclick=()=>$("aqua-error-panel").classList.add("hidden");
 $("aqua-error-support").onclick=()=>window.OctopusOnline.report();
 $("aqua-error-copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(lastErrorReport,null,2));$("aqua-error-copy").textContent="Kopyalandı"}catch(err){showError(err)}};
-window.addEventListener("error",e=>showError(e.error||e.message));
+window.addEventListener("error",e=>showError(e.error||e.message,"startup"));\ndocument.addEventListener("webglcontextlost",e=>{e.preventDefault();showError(new Error("WebGL context lost"),"webgl")},true);
 window.addEventListener("unhandledrejection",e=>showError(e.reason));
 window.addEventListener("offline",()=>showError(new Error("Tarayıcı çevrim dışı.")));
 window.addEventListener("online",()=>{$("online-status").textContent="Bağlantı yeniden kuruldu";if(currentUser)syncCloud()});

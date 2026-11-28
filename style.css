@@ -26,3 +26,11 @@
 .aqua-error-code{display:inline-block;margin:8px 0;padding:7px 11px;border-radius:8px;background:#8a293d;color:#fff;font-weight:900;letter-spacing:1px}
 #aqua-error-analysis{max-height:170px;overflow:auto;padding:12px;border-radius:10px;background:#031b2d;color:#c5e6f2;white-space:pre-wrap;font-size:11px}
 .aqua-error-card>p{color:#f2dbe0}
+
+#ocean-explorer-hud{position:fixed;z-index:25;left:50%;top:104px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:10px 16px;border:1px solid #a8edff66;border-radius:15px;background:#032d49c9;color:#eafaff;box-shadow:0 8px 28px #001a2b55;backdrop-filter:blur(12px);font-size:12px;pointer-events:none}
+#ocean-explorer-hud b{color:#8deaff;letter-spacing:1px}
+#ocean-explorer-hud span{font-weight:900;color:#ffd36b}
+#ocean-explorer-hud small{color:#c6e9f5}
+.leaderboard-row{display:flex;justify-content:space-between;gap:14px;padding:11px 12px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b;color:#e9faff}
+.leaderboard-row strong{color:#ffd36b;white-space:nowrap}
+@media(max-width:760px){#ocean-explorer-hud{top:142px;max-width:92vw;gap:9px;padding:8px 10px;font-size:10px;flex-wrap:wrap;justify-content:center}#ocean-explorer-hud small{width:100%;text-align:center}}

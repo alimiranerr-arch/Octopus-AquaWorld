@@ -48,7 +48,7 @@ function fishBodyGeometry(){
   }
   for(let i=0;i<rings;i++)for(let j=0;j<segments;j++){
     const a=i*(segments+1)+j,b=a+segments+1;
-    indices.push(a,b,a+1,b,b+1,a+1);
+    indices.push(a,a+1,b,b,a+1,b+1);
   }
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;
 }

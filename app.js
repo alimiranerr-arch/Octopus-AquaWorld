@@ -47,6 +47,13 @@ const coralColors=[0xff7bb4,0xf3a5e8,0x76e4b9,0xffb65e,0x9b8bff];for(let i=0;i<6
 const plants=[];for(let i=0;i<26;i++){const g=new THREE.Group(),x=(Math.random()-.5)*22,z=-1.5+Math.random()*2;for(let j=0;j<3;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.17,.95,7),new THREE.MeshStandardMaterial({color:j%2?0x31c78c:0x77ce65}));leaf.position.set((j-1)*.17,.35,0);leaf.rotation.z=(j-1)*-.3;g.add(leaf)}g.position.set(x,-2.15,z);scene.add(g);plants.push(g)}
 const fish=[],bubbleList=[];for(let i=0;i<100;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.055,8,8),new THREE.MeshBasicMaterial({color:0xc5faff,transparent:true,opacity:.5}));b.position.set((Math.random()-.5)*24,-2+Math.random()*11,-3+Math.random()*5);scene.add(b);bubbleList.push(b)}
 const gltfLoader=new GLTFLoader();
+const externalModels={
+  gold:"https://cdn.mint.gg/owned-artifacts/4816d180240e4983e6d4e772d875423a998d88977a6ae2e6ad3626cf93de64b4",
+  clown:"https://cdn.mint.gg/owned-artifacts/745200cb66bc7c57a5e4afd635ea18243b42ea58080ff1439227b11587cd6bd3",
+  shark:"https://cdn.mint.gg/owned-artifacts/d758be4b2b9c126670d35d775e341c4e79e4feae20cd8351a5f31182b559ca04",
+  octopus:"https://cdn.mint.gg/owned-artifacts/c32dd7b410fa4393cd129eb50354b54216f562e99e18318ae2a339937acec6cb",
+  turtle:"https://cdn.mint.gg/owned-artifacts/819ee8a2a27bcfcf83a073204f0de468eddfd950e72a7497025720492eb9493a"
+};
 const modelMixers=[];
 function makeFishTexture(color,id){
   const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=512;
@@ -169,10 +176,15 @@ function makeFish(id,petData=null){
   root.userData={origin:root.position.clone(),phase:Math.random()*6,boost:0,speed:.35+Math.random()*.3,petData,speciesScale,procedural,tailPivot,modelRoot:null,mixer:null};
   scene.add(root);fish.push(root);
   // Blender'dan dışa aktarılan tür modeli varsa otomatik yüklenir; yoksa ayrıntılı prosedürel model kullanılır.
-  gltfLoader.load("./assets/models/"+id+".glb",gltf=>{
+  const modelUrl=externalModels[id]||("./assets/models/"+id+".glb");
+  gltfLoader.load(modelUrl,gltf=>{
     const model=gltf.scene;model.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),maxDim=Math.max(size.x,size.y,size.z)||1;
-    model.scale.setScalar(2.25/maxDim);model.position.set(0,0,0);
+    const modelScale=2.25/maxDim,center=box.getCenter(new THREE.Vector3());
+    model.scale.setScalar(modelScale);model.position.copy(center).multiplyScalar(-modelScale);
+    // Align the downloaded sea-life models with the aquarium swim direction.
+    model.rotation.y=Math.PI/2;
+    model.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false;obj.frustumCulled=true;if(obj.material)obj.material.needsUpdate=true}});
     root.remove(procedural);root.add(model);root.userData.modelRoot=model;
     if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());root.userData.mixer=mixer;modelMixers.push(mixer)}
   },undefined,()=>{});

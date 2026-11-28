@@ -61,9 +61,47 @@ function makeFish(id,petData=null){
   const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.27,metalness:.02,clearcoat:.8,clearcoatRoughness:.22});
   const finMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.32,transparent:true,opacity:.94,side:THREE.DoubleSide,clearcoat:.55});
   const body=new THREE.Mesh(fishBodyGeometry(),bodyMat);procedural.add(body);
-  const tail=finMesh([[-1.0,0],[-1.72,.62],[-1.55,.08],[-1.72,-.54]],finMat);procedural.add(tail);
-  const dorsal=finMesh([[-.48,.32],[-.12,.88],[.32,.42]],finMat);procedural.add(dorsal);
-  const anal=finMesh([[-.45,-.29],[.02,-.72],[.38,-.34]],finMat);procedural.add(anal);
+  // Kuyruk, sırt ve alt yüzgeçler
+  const tail=finMesh([[-1.0,0],[-1.78,.72],[-1.62,.12],[-1.78,-.66]],finMat);procedural.add(tail);
+  const dorsal=finMesh([[-.58,.31],[-.32,.68],[-.05,.92],[.22,.47],[.42,.34]],finMat);procedural.add(dorsal);
+  const anal=finMesh([[-.48,-.3],[-.12,-.62],[.18,-.68],[.42,-.34]],finMat);procedural.add(anal);
+  // Yüzgeç ışınları: ince, yarı saydam çizgiler
+  const rayMat=new THREE.LineBasicMaterial({color:0xffe7c4,transparent:true,opacity:.48});
+  const addRays=(a,b,count,z=0)=>{for(let i=0;i<count;i++){const t=i/(count-1),g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0],a[1],z),new THREE.Vector3(a[0]+(b[0]-a[0])*t,b[1]+(a[1]-b[1])*t,z)]);procedural.add(new THREE.Line(g,rayMat))}};
+  addRays([-1.05,0],[-1.7,.62],9);addRays([-1.05,0],[-1.7,-.56],9);
+  addRays([-.5,.34],[-.08,.88],7);
+  // Gövde boyunca hafif parlak yan çizgi
+  const lateral=new THREE.Mesh(new THREE.TorusGeometry(.22,.012,5,32,Math.PI*.9),new THREE.MeshBasicMaterial({color:0xffe7b5,transparent:true,opacity:.55}));
+  lateral.scale.set(2.6,.55,.45);lateral.rotation.z=Math.PI/2;lateral.position.set(-.03,-.02,.27);procedural.add(lateral);
+  // Palyaço balığına özgü üç açık renkli dikey bant
+  if(id==="clown"){
+    const stripeMat=new THREE.MeshPhysicalMaterial({color:0xfff5df,roughness:.22,clearcoat:1,side:THREE.DoubleSide});
+    for(const u of [.24,.53,.79]){
+      const x=-1.05+u*2.05,profile=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.72),taper=.78+.35*u;
+      const pts=[];for(let k=0;k<48;k++){const a=k/48*Math.PI*2;pts.push(new THREE.Vector3(x,Math.cos(a)*(.478*profile*taper),Math.sin(a)*(.348*profile*taper)))}
+      const curve=new THREE.CatmullRomCurve3(pts,true,"centripetal");
+      procedural.add(new THREE.Mesh(new THREE.TubeGeometry(curve,48,.047,8,true),stripeMat));
+    }
+  }
+  // Türlere göre özel yüzgeç uzantıları ve desenler
+  if(id==="betta"){
+    const flowing=new THREE.MeshPhysicalMaterial({color:0x69baff,roughness:.2,transparent:true,opacity:.78,side:THREE.DoubleSide,clearcoat:1});
+    procedural.add(finMesh([[-.92,.08],[-2.05,.88],[-1.92,.12],[-2.12,-.88],[-.92,-.08]],flowing,-.015));
+    procedural.add(finMesh([[-.42,.36],[-.18,1.22],[.18,.48]],flowing,-.02));
+  }else if(id==="gold"){
+    const goldHi=new THREE.MeshStandardMaterial({color:0xffdf83,metalness:.28,roughness:.3,transparent:true,opacity:.68});
+    for(let row=0;row<3;row++)for(let col=0;col<7;col++){
+      const x=-.58+col*.17,y=(row-1)*.17;
+      const scale=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),goldHi);
+      scale.position.set(x,y,.31*Math.sqrt(Math.max(.12,1-(x/.99)**2)));procedural.add(scale);
+    }
+  }else if(id==="shark"){
+    const dorsalFin=finMesh([[-.35,.34],[-.02,1.08],[.2,.35]],finMat,-.01);procedural.add(dorsalFin);
+    const lowerFin=finMesh([[.28,-.28],[.72,-.78],[.58,-.22]],finMat,-.01);procedural.add(lowerFin);
+  }else if(id==="jelly"){
+    const glow=new THREE.MeshBasicMaterial({color:0xf4c5ff,transparent:true,opacity:.65});
+    for(let i=0;i<6;i++){const tentacle=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.9+(i%3)*.25,7),glow);tentacle.position.set(-.55+i*.22,-.72,0);procedural.add(tentacle)}
+  }
   for(const side of [-1,1]){
     const pectoral=finMesh([[.12,-.03],[.48,-.35],[.04,-.4]],finMat,side*.3);pectoral.rotation.y=side*.18;procedural.add(pectoral);
     const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),new THREE.MeshPhysicalMaterial({color:0xf7f5e9,roughness:.2}));
@@ -72,6 +110,8 @@ function makeFish(id,petData=null){
     pupil.position.set(.72,.12,side*.29);procedural.add(pupil);
     const gill=new THREE.Mesh(new THREE.TorusGeometry(.19,.012,6,28,Math.PI*.78),new THREE.MeshStandardMaterial({color:0x5a3b32,roughness:.65}));
     gill.position.set(.35,0,side*.28);gill.rotation.y=side*Math.PI/2;gill.rotation.z=-.45;procedural.add(gill);
+    const mouth=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshStandardMaterial({color:0x6d4036,roughness:.5}));
+    mouth.position.set(1.005,-.055,side*.035);mouth.scale.set(1,.62,.72);procedural.add(mouth);
   }
   root.add(procedural);
   const speciesScale=c.bodyScale||.7,level=Math.max(1,petData?.level||1),growth= Math.min(1,(.62+Math.min(level,20)/20*.38));

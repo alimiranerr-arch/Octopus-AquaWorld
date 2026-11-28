@@ -181,13 +181,21 @@ function makeFish(id,petData=null){
     const model=gltf.scene;model.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),maxDim=Math.max(size.x,size.y,size.z)||1;
     const modelScale=2.25/maxDim,center=box.getCenter(new THREE.Vector3());
-    model.scale.setScalar(modelScale);model.position.copy(center).multiplyScalar(-modelScale);
-    // Align the downloaded sea-life models with the aquarium swim direction.
-    model.rotation.y=Math.PI/2;
+    // Keep centering in a neutral wrapper; rotate only after the model origin is corrected.
+    const modelWrapper=new THREE.Group();
+    model.scale.setScalar(modelScale);
+    model.position.copy(center).multiplyScalar(-modelScale);
     model.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false;obj.frustumCulled=true;if(obj.material)obj.material.needsUpdate=true}});
-    root.remove(procedural);root.add(model);root.userData.modelRoot=model;
-    if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());root.userData.mixer=mixer;modelMixers.push(mixer)}
-  },undefined,()=>{});
+    modelWrapper.add(model);
+    modelWrapper.rotation.y=Math.PI/2;
+    root.remove(procedural);root.add(modelWrapper);root.userData.modelRoot=modelWrapper;
+    if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(modelWrapper);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());root.userData.mixer=mixer;modelMixers.push(mixer)}
+    console.info("[AquaWorld] 3D model loaded:",id,modelUrl);
+    if(id==="gold")toast("Gerçek 3D balık modeli yüklendi!");
+  },undefined,error=>{
+    console.error("[AquaWorld] 3D model could not load:",id,modelUrl,error);
+    if(externalModels[id])toast(c.name+" modeli yüklenemedi; yedek model gösteriliyor.");
+  });
 }
 function addFish(id,petData){makeFish(id,petData)}
 state.pets.forEach(p=>makeFish(p.id,p));

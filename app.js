@@ -23,11 +23,25 @@ $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e
 render();
 
 // Three-dimensional underwater world
-const host=$("ocean-scene"),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x087db1,.025);
+const host=$("ocean-scene"),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x087db1,.018);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,3.4,15);camera.lookAt(0,1.2,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;host.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label","Hareketli 3D akvaryum ve yüzen balıklar");
-scene.add(new THREE.HemisphereLight(0x9deeff,0x123c69,2.2));const key=new THREE.DirectionalLight(0xd7faff,2.7);key.position.set(-4,10,7);scene.add(key);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(45,24),new THREE.MeshStandardMaterial({color:0xc8b47d,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-2.3,-2);scene.add(floor);
+scene.add(new THREE.HemisphereLight(0xb8f5ff,0x183b52,2.0));
+const key=new THREE.DirectionalLight(0xe7fbff,3.1);key.position.set(-5,12,8);scene.add(key);
+const aquaFill=new THREE.PointLight(0x20c9ef,32,28,2);aquaFill.position.set(4,3,4);scene.add(aquaFill);
+const reefFill=new THREE.PointLight(0x19a8a0,18,22,2);reefFill.position.set(-8,-.5,-3);scene.add(reefFill);
+// Sun shafts: soft translucent columns fading into the blue water
+for(let i=0;i<7;i++){const beam=new THREE.Mesh(new THREE.ConeGeometry(.55+i*.11,11,24,1,true),new THREE.MeshBasicMaterial({color:0xb7f7ff,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(-7+i*2.2,3.4,-6);beam.rotation.z=Math.PI;scene.add(beam)}
+// Fine suspended plankton catches the light
+const planktonGeo=new THREE.BufferGeometry(),planktonPos=[];for(let i=0;i<950;i++)planktonPos.push((Math.random()-.5)*27,(Math.random()-.5)*12,(Math.random()-.5)*11-2);
+planktonGeo.setAttribute("position",new THREE.Float32BufferAttribute(planktonPos,3));
+scene.add(new THREE.Points(planktonGeo,new THREE.PointsMaterial({color:0xc8f8ff,size:.025,transparent:true,opacity:.42,sizeAttenuation:true})));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(45,24,1,1),new THREE.MeshStandardMaterial({color:0xb9a77b,roughness:1,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-2.3,-2);scene.add(floor);
+// Natural seabed: scattered stones, shells and subtle sand ripples
+const stoneMat=new THREE.MeshStandardMaterial({color:0x647f78,roughness:.94});
+const shellMat=new THREE.MeshStandardMaterial({color:0xd8c69b,roughness:.7});
+for(let i=0;i<115;i++){const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+Math.random()*.22,0),i%5===0?shellMat:stoneMat);stone.position.set((Math.random()-.5)*24,-2.2+Math.random()*.06,-5+Math.random()*7);stone.scale.set(1+Math.random(),.35+Math.random()*.5,.7+Math.random());stone.rotation.y=Math.random()*Math.PI;scene.add(stone)}
+for(let i=0;i<18;i++){const shell=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8,0,Math.PI*2,0,Math.PI*.55),shellMat);shell.position.set((Math.random()-.5)*22,-2.19,-4+Math.random()*5);shell.scale.set(1.35,.45,.8);scene.add(shell)}
 const ruinsMat=new THREE.MeshStandardMaterial({color:0x236b86,roughness:.9});for(let side of [-1,1]){for(let i=0;i<5;i++){const x=side*(5.5+i*.45),h=3.4+(i%3)*.55;const col=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,h,8),ruinsMat);col.position.set(x,h/2-1.8,-4.8);scene.add(col);const cap=new THREE.Mesh(new THREE.BoxGeometry(.9,.25,.9),ruinsMat);cap.position.set(x,h-1.65,-4.8);scene.add(cap)}const arch=new THREE.Mesh(new THREE.TorusGeometry(2.4,.28,8,24,Math.PI),ruinsMat);arch.position.set(side*7,1,-5);arch.rotation.z=Math.PI;scene.add(arch)}
 const coralColors=[0xff7bb4,0xf3a5e8,0x76e4b9,0xffb65e,0x9b8bff];for(let i=0;i<60;i++){const x=(Math.random()-.5)*23,z=-3.4+Math.random()*1.7,h=.3+Math.random()*1.3;const mat=new THREE.MeshStandardMaterial({color:coralColors[i%coralColors.length],roughness:.6});const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.12,h,7),mat);stem.position.set(x,-2.15+h/2,z);stem.rotation.z=(Math.random()-.5)*.45;scene.add(stem);for(let j=0;j<3;j++){const branch=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.08,8,7),mat);branch.position.set(x+(Math.random()-.5)*.35,-2.15+h*.75+Math.random()*.3,z);scene.add(branch)}}
 const plants=[];for(let i=0;i<26;i++){const g=new THREE.Group(),x=(Math.random()-.5)*22,z=-1.5+Math.random()*2;for(let j=0;j<3;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.17,.95,7),new THREE.MeshStandardMaterial({color:j%2?0x31c78c:0x77ce65}));leaf.position.set((j-1)*.17,.35,0);leaf.rotation.z=(j-1)*-.3;g.add(leaf)}g.position.set(x,-2.15,z);scene.add(g);plants.push(g)}
@@ -73,6 +87,17 @@ function makeFish(id,petData=null){
   // Gövde boyunca hafif parlak yan çizgi
   const lateral=new THREE.Mesh(new THREE.TorusGeometry(.22,.012,5,32,Math.PI*.9),new THREE.MeshBasicMaterial({color:0xffe7b5,transparent:true,opacity:.55}));
   lateral.scale.set(2.6,.55,.45);lateral.rotation.z=Math.PI/2;lateral.position.set(-.03,-.02,.27);procedural.add(lateral);
+  // Small overlapping pearlescent scales on both flanks
+  const scaleGeo=new THREE.SphereGeometry(.052,9,7);
+  const scaleMat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(c.color).lerp(new THREE.Color(0xffefc5),.34),roughness:.3,metalness:.12,clearcoat:.9,clearcoatRoughness:.18});
+  for(const side of [-1,1])for(let row=0;row<4;row++)for(let col=0;col<11;col++){
+    const x=-.68+col*.13+(row%2)*.055,y=(row-1.5)*.135;
+    const profile=Math.sqrt(Math.max(.08,1-(x/1.08)**2-(y/.49)**2));
+    const scale=new THREE.Mesh(scaleGeo,scaleMat);scale.position.set(x,y,side*(.34*profile+.006));scale.scale.set(1,.82,.24);scale.rotation.y=side*.16;procedural.add(scale);
+  }
+  // Fine reflective highlights along the gill plate and cheek
+  const cheekMat=new THREE.MeshBasicMaterial({color:0xffefc9,transparent:true,opacity:.38});
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.12,12,9),cheekMat);cheek.position.set(.43,.19,.285);cheek.scale.set(1.25,.45,.18);procedural.add(cheek);
   // Palyaço balığına özgü üç açık renkli dikey bant
   if(id==="clown"){
     const stripeMat=new THREE.MeshPhysicalMaterial({color:0xfff5df,roughness:.22,clearcoat:1,side:THREE.DoubleSide});

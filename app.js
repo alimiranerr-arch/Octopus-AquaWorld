@@ -224,7 +224,7 @@ function spawnWildFish(count=48){
     const tail=new THREE.Mesh(new THREE.ConeGeometry(.34,.62,3),material);tail.rotation.z=-Math.PI/2;tail.position.x=-.78;group.add(tail);
     const eyeMat=new THREE.MeshBasicMaterial({color:0x061a2b});
     for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),eyeMat);eye.position.set(.42,.13,side*.22);group.add(eye)}
-    group.position.set((Math.random()-.5)*WORLD_LIMIT*1.7,-.5+Math.random()*3,(Math.random()-.5)*WORLD_LIMIT*1.7);
+    const near=count===48&&i<14,anchor=selectedFish?.position||new THREE.Vector3(0,0,0);group.position.set(anchor.x+(Math.random()-.5)*(near?28:WORLD_LIMIT*1.7),-.5+Math.random()*3,anchor.z+(Math.random()-.5)*(near?28:WORLD_LIMIT*1.7));
     group.scale.setScalar(power);group.userData={power,phase:Math.random()*6,speed:.12+Math.random()*.25,direction:Math.random()<.5?-1:1};
     scene.add(group);wildFish.push(group);
   }

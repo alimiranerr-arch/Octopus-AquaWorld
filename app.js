@@ -50,7 +50,7 @@ const plants=[];for(let i=0;i<26;i++){const g=new THREE.Group(),x=(Math.random()
 const fish=[],bubbleList=[];for(let i=0;i<100;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.055,8,8),new THREE.MeshBasicMaterial({color:0xc5faff,transparent:true,opacity:.5}));b.position.set((Math.random()-.5)*24,-2+Math.random()*11,-3+Math.random()*5);scene.add(b);bubbleList.push(b)}
 const gltfLoader=new GLTFLoader();
 const externalModels={
-  gold:"https://cdn.mint.gg/owned-artifacts/4816d180240e4983e6d4e772d875423a998d88977a6ae2e6ad3626cf93de64b4",
+  gold:"https://vinish-models.pages.dev/freshwater-fish/goldfish.glb",
   clown:"https://cdn.mint.gg/owned-artifacts/745200cb66bc7c57a5e4afd635ea18243b42ea58080ff1439227b11587cd6bd3",
   shark:"https://cdn.mint.gg/owned-artifacts/d758be4b2b9c126670d35d775e341c4e79e4feae20cd8351a5f31182b559ca04",
   octopus:"https://cdn.mint.gg/owned-artifacts/c32dd7b410fa4393cd129eb50354b54216f562e99e18318ae2a339937acec6cb",

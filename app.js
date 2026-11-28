@@ -7,6 +7,7 @@ let state;try{state={...initial,...JSON.parse(localStorage.getItem("octopus-game
 const $=id=>document.getElementById(id), getPet=id=>catalog.find(x=>x.id===id);
 function save(){localStorage.setItem("octopus-game-v2",JSON.stringify(state));render();window.dispatchEvent(new CustomEvent("aquaworld-state-change",{detail:state}))}
 window.AquaWorldGetState=()=>state;
+window.AquaWorldApplyCoinDelta=delta=>{state.coins=Math.max(0,(Number(state.coins)||0)+Number(delta||0));save()};
 window.addEventListener("aquaworld-cloud-restore",e=>{if(e.detail&&typeof e.detail==="object"){state={...initial,...e.detail};if(!Array.isArray(state.pets))state.pets=initial.pets.map(x=>({...x}));save();toast("Bulut kaydın yüklendi!")}});
 let toastTimer;function toast(s){const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900)}
 

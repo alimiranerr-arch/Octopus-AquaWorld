@@ -339,6 +339,9 @@ function movePlayer(dx,dz){
   selectedFish.userData.followTarget=target;
 }
 addEventListener("keydown",e=>{
+  const target=e.target;
+  const typing=target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  if(typing)return;
   const k=e.key.toLowerCase(),step=e.shiftKey?4:1.8;
   if(["arrowup","w"].includes(k)){e.preventDefault();movePlayer(0,-step)}
   else if(["arrowdown","s"].includes(k)){e.preventDefault();movePlayer(0,step)}

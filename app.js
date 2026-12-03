@@ -338,9 +338,14 @@ function movePlayer(dx,dz){
   target.z=THREE.MathUtils.clamp(target.z+dz,-WORLD_LIMIT,WORLD_LIMIT);
   selectedFish.userData.followTarget=target;
 }
+document.addEventListener("keydown",e=>{
+  const active=document.activeElement;
+  const typing=(active instanceof HTMLElement && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) || (e.target instanceof HTMLElement && e.target.closest("#online-form"));
+  if(typing){e.stopImmediatePropagation();return;}
+},true);
 addEventListener("keydown",e=>{
-  const target=e.target;
-  const typing=target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  const active=document.activeElement;
+  const typing=active instanceof HTMLElement && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
   if(typing)return;
   const k=e.key.toLowerCase(),step=e.shiftKey?4:1.8;
   if(["arrowup","w"].includes(k)){e.preventDefault();movePlayer(0,-step)}

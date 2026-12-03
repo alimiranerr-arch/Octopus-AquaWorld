@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0576b8">
 <title>OCTOPUS AquaWorld</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261128-4">
+<link rel="stylesheet" href="style.css?v=20261203-07">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"><script type="module" src="./notice-widget.js?v=20261203-03"></script></head>
 <body data-site-id="octopus-aquaworld">
 <div class="game-shell">
@@ -34,7 +34,7 @@
    <h3>Şu anda çevrim içi oyuncular</h3><div id="online-players" class="online-players"><p class="online-muted">Oyuncular yükleniyor…</p></div>
   </div>
   <div id="online-error" class="online-error hidden" role="alert"></div>
-  <div class="online-foot">Hesap ve oyun kayıtları Hako altyapısındaki Firebase üzerinde saklanır.</div>
+  
  </section>
 </div>
 <div id="aqua-error-panel" class="aqua-error-panel hidden" role="alertdialog" aria-modal="true">
@@ -62,6 +62,7 @@
       <button class="top-action" data-action="rewards"><span>🎁</span><b>Ödüller</b></button>
       <button class="top-action" data-action="missions"><span>🏆</span><b>Görevler</b></button>
       <button class="top-action" data-action="shop"><span>🏬</span><b>Mağaza</b></button>
+      <button class="top-action" data-action="cosmetics"><span>🎩</span><b>Aksesuar</b></button>
       <button class="top-action" data-action="online"><span>🌐</span><b>Çevrim içi</b></button>
       <button class="top-action" data-action="leaderboard"><span>🏆</span><b>Sıralama</b></button>
       <button class="top-action" data-action="settings"><span>⚙️</span><b>Ayarlar</b></button>
@@ -91,5 +92,5 @@
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" src="online.js?v=20261203-06"></script>
-<script type="module" src="app.js?v=20261128-16"></script>
+<script type="module" src="app.js?v=20261203-07"></script>
 </body></html>

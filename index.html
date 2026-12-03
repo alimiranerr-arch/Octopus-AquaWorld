@@ -75,12 +75,7 @@
     <button class="side-btn" data-action="events"><span>⭐</span><b>Etkinlikler</b></button>
     <button class="side-btn" data-action="admin"><span>📊</span><b>Admin<br>Paneli</b></button>
   </nav>
-  <aside class="daily-panel">
-    <div class="daily-title">Günlük Görevler <span>🎁</span></div>
-    <div class="daily-row"><i id="task-feed">✓</i><span>5 balık besle (<b id="feed-progress">3</b>/5)</span></div>
-    <div class="daily-row"><i id="task-coins">✓</i><span>1000 para kazan (<b id="coin-progress">750</b>/1000)</span></div>
-    <div class="daily-row"><i id="task-pet">✓</i><span>Yeni bir pet al (<b id="pet-progress">0</b>/1)</span></div>
-  </aside>
+  <aside class="daily-panel" role="button" tabindex="0" data-action="missions" aria-label="Günlük görevleri aç"><div class="daily-title">Günlük Görevler <span>🎁</span></div><div id="daily-mission-preview"></div></aside>
   <div class="event-banner"><span>📣</span><div><b>Etkinlik Başladı!</b><small>Nadir balık yakalama şansı %2 kat arttı!</small></div><strong>🕒 2g 14s</strong></div>
   <div class="bottom-actions">
     <button class="game-button blue" data-action="catch"><span>🐟</span><b>Balık Al</b></button>
@@ -92,5 +87,5 @@
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" src="online.js?v=20261203-06"></script>
-<script type="module" src="app.js?v=20261203-07"></script>
+<script type="module" src="app.js?v=20261203-08"></script>
 </body></html>

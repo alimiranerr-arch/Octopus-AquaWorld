@@ -15,9 +15,15 @@
   <p class="online-muted">AquaWorld’e katılmak için önce ücretsiz hesabını oluştur veya mevcut hesabınla giriş yap. Hesabın olmadan oyuna devam edemezsin.</p>
   <div id="online-auth">
    <form id="online-form">
-    <label id="online-name-wrap">Oyuncu adı<input id="online-name" maxlength="16" minlength="3" placeholder="Örn. DenizKralı"></label>
+    <div id="online-signup-fields">
+     <label>Adın<input id="online-firstname" maxlength="40" autocomplete="given-name" required placeholder="Adın"></label>
+     <label>Soyadın<input id="online-lastname" maxlength="40" autocomplete="family-name" required placeholder="Soyadın"></label>
+     <label>Kullanıcı adın<input id="online-name" maxlength="16" minlength="3" autocomplete="username" required placeholder="Örn. DenizKralı"></label>
+     <label>Doğum tarihin<input id="online-birthdate" type="date" min="1500-01-01" required></label>
+     <p class="online-muted">Güvenlik kuralı: En az 3 yaşında olmalısın. 1 Ocak 1500’den önceki ve gelecekteki tarihler kabul edilmez. Doğum tarihin diğer oyunculara gösterilmez.</p>
+    </div>
     <label>E-posta<input id="online-email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
-    <label>Şifre<input id="online-password" type="password" minlength="6" autocomplete="current-password" required placeholder="En az 6 karakter"></label>
+    <label>Şifre<input id="online-password" type="password" minlength="6" autocomplete="new-password" required placeholder="En az 6 karakter"></label>
     <button id="online-submit" class="online-primary" type="submit">Hesap oluştur</button>
    </form>
    <button id="online-mode" class="online-link" type="button">Zaten hesabım var, giriş yap</button>
@@ -84,6 +90,6 @@
   <div id="modal" class="modal hidden"><section class="modal-card"><button id="modal-close" class="modal-close">×</button><div id="modal-content"></div></section></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="online.js?v=20261203-04"></script>
+<script type="module" src="online.js?v=20261203-05"></script>
 <script type="module" src="app.js?v=20261128-16"></script>
 </body></html>

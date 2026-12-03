@@ -2,7 +2,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 const catalog=[
 {id:"gold",name:"Japon Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xffa72c,bodyScale:.72,growthRate:1},{id:"clown",name:"Palyaço Balığı",emoji:"🐠",rarity:"Yaygın",price:0,color:0xff7b22,bodyScale:.62,growthRate:1.05},{id:"betta",name:"Beta Balığı",emoji:"🐟",rarity:"Nadir",price:120,color:0x176fe9,bodyScale:.58,growthRate:.8},{id:"seahorse",name:"Denizatı",emoji:"🐉",rarity:"Nadir",price:160,color:0xffc34e,bodyScale:.48,growthRate:.65},{id:"axolotl",name:"Axolotl",emoji:"🩷",rarity:"Epik",price:280,color:0xf4a6ca,bodyScale:.68,growthRate:.7},{id:"octopus",name:"Ahtapot",emoji:"🐙",rarity:"Epik",price:350,color:0xff6c7c,bodyScale:.82,growthRate:.65},{id:"ray",name:"Vatoz",emoji:"🪽",rarity:"Efsanevi",price:520,color:0x6579bd,bodyScale:1.25,growthRate:.7},{id:"shark",name:"Köpek Balığı",emoji:"🦈",rarity:"Efsanevi",price:700,color:0x7797b4,bodyScale:1.5,growthRate:.6},{id:"turtle",name:"Deniz Kaplumbağası",emoji:"🐢",rarity:"Nadir",price:190,color:0x56ad75,bodyScale:1.15,growthRate:.55},{id:"jelly",name:"Denizanası",emoji:"🪼",rarity:"Epik",price:420,color:0xd58bff,bodyScale:.85,growthRate:.5},{id:"dragon",name:"Ejderha Balığı",emoji:"🐉",rarity:"Mitik",price:950,color:0xd85b4e,bodyScale:1.1,growthRate:.55},{id:"crystal",name:"Kristal Balık",emoji:"💎",rarity:"Gizemli",price:1200,color:0x67e9f2,bodyScale:.9,growthRate:.5}];
-const initial={coins:12450,gems:320,food:85,level:12,xp:820,xpMax:1500,pets:[{id:"gold",name:"Altın",level:8},{id:"clown",name:"Mercan",level:5},{id:"betta",name:"Maviş",level:4},{id:"turtle",name:"Zeytin",level:3}],fedToday:3,coinsToday:750,boughtToday:0,eventProgress:0,eventStartedAt:0,eventClaimed:false,soundEnabled:true,score:0,growth:0};
+const initial={coins:12450,gems:320,food:85,level:12,xp:820,xpMax:1500,pets:[{id:"gold",name:"Altın",level:8},{id:"clown",name:"Mercan",level:5},{id:"betta",name:"Maviş",level:4},{id:"turtle",name:"Zeytin",level:3}],fedToday:3,coinsToday:750,boughtToday:0,eventProgress:0,eventStartedAt:0,eventClaimed:false,soundEnabled:true,score:0,growth:0,cosmeticCoins:0,cosmetics:["cap_blue"],equippedCosmetics:{},taskStats:{feed:0,earn:0,buy:0,eat:0}};
 let state;try{state={...initial,...JSON.parse(localStorage.getItem("octopus-game-v2")||"{}")};if(!Array.isArray(state.pets))state.pets=initial.pets}catch{state={...initial,pets:initial.pets.map(x=>({...x}))}}
 const $=id=>document.getElementById(id), getPet=id=>catalog.find(x=>x.id===id);
 function save(){localStorage.setItem("octopus-game-v2",JSON.stringify(state));render();window.dispatchEvent(new CustomEvent("aquaworld-state-change",{detail:state}))}
@@ -17,14 +17,41 @@ function soundFx(kind){const ctx=ensureAudio();if(!ctx)return;const t=ctx.curren
 
 function render(){ $("coins").textContent=state.coins.toLocaleString("tr-TR");$("gems").textContent=state.gems;$("food").textContent=state.food;$("level").textContent=state.level;$("xp").textContent=state.xp;$("xp-max").textContent=state.xpMax;$("xp-fill").style.width=Math.min(100,state.xp/state.xpMax*100)+"%";$("feed-progress").textContent=Math.min(5,state.fedToday);$("coin-progress").textContent=Math.min(1000,state.coinsToday);$("pet-progress").textContent=Math.min(1,state.boughtToday);$("task-feed").classList.toggle("pending",state.fedToday<5);$("task-coins").classList.toggle("pending",state.coinsToday<1000);$("task-pet").classList.toggle("pending",state.boughtToday<1)}
 function gainXp(n){state.xp+=n;while(state.xp>=state.xpMax){state.xp-=state.xpMax;state.level++;state.xpMax=Math.round(state.xpMax*1.16);toast("Seviye atladın! Seviye "+state.level)}}
-function feed(){if(state.food<1)return toast("Mama stoğun bitti!");state.food--;state.fedToday=Math.min(5,state.fedToday+1);state.pets.forEach(p=>{p.level+=(Math.random()>.55?1:0)});gainXp(100);save();fish.forEach(f=>f.userData.boost=1);soundFx("bubble");toast("Balıkların beslendi! +100 XP")}
+function feed(){if(state.food<1)return toast("Mama stoğun bitti!");state.food--;state.fedToday=Math.min(5,state.fedToday+1);state.taskStats=state.taskStats||{feed:0,earn:0,buy:0,eat:0};state.taskStats.feed++;state.pets.forEach(p=>{p.level+=(Math.random()>.55?1:0)});gainXp(100);save();fish.forEach(f=>f.userData.boost=1);soundFx("bubble");toast("Balıkların beslendi! +100 XP")}
 function modal(title,html){$("modal-content").innerHTML='<h2>'+title+'</h2>'+html;$("modal").classList.remove("hidden")}
 function closeModal(){$("modal").classList.add("hidden")}
 function petCards(){return state.pets.map(p=>{const c=getPet(p.id);return '<div class="pet-card"><div class="pet-emoji">'+c.emoji+'</div><b>'+p.name+'</b><small>'+c.name+' · Seviye '+p.level+'</small></div>'}).join("")}
 function showPets(){modal("Pet Koleksiyonum",'<p>Akvaryumundaki dostların ve gelişim seviyeleri.</p><div class="modal-grid">'+petCards()+'</div><button class="modal-main-button" data-action="shop">Yeni pet keşfet</button>')}
 function showShop(){const owned=state.pets.map(p=>p.id);const items=catalog.filter(c=>!owned.includes(c.id));modal("Okyanus Mağazası",'<p>Yeni bir dost seç. Her pet akvaryumuna katılır!</p><div class="modal-grid">'+items.map(c=>'<div class="pet-card"><div class="pet-emoji">'+c.emoji+'</div><b>'+c.name+'</b><small>'+c.rarity+' · '+c.price.toLocaleString("tr-TR")+' coin</small><button data-buy="'+c.id+'">Satın al</button></div>').join("")+'</div>')}
-function buy(id){const c=getPet(id);if(!c)return;if(state.coins<c.price)return toast("Yeterli paran yok!");state.coins-=c.price;state.coinsToday+=c.price;state.pets.push({id,name:c.name,level:1,growth:0});state.boughtToday++;addFish(id,state.pets[state.pets.length-1]);save();showShop();toast(c.name+" akvaryumuna katıldı!")}
-function showMissions(){modal("Günlük Görevler",'<div class="modal-list"><div>🐟 5 balık besle <b>'+Math.min(5,state.fedToday)+'/5</b></div><div>🪙 1000 para kazan <b>'+Math.min(1000,state.coinsToday)+'/1000</b></div><div>🐠 Yeni bir pet al <b>'+Math.min(1,state.boughtToday)+'/1</b></div></div><p>Görev ilerlemen bu cihazda otomatik kaydedilir.</p>')}
+function buy(id){const c=getPet(id);if(!c)return;if(state.coins<c.price)return toast("Yeterli paran yok!");state.coins-=c.price;state.taskStats=state.taskStats||{feed:0,earn:0,buy:0,eat:0};state.taskStats.buy++;state.coinsToday+=c.price;state.pets.push({id,name:c.name,level:1,growth:0});state.boughtToday++;addFish(id,state.pets[state.pets.length-1]);save();showShop();toast(c.name+" akvaryumuna katıldı!")}
+const missionPool=[
+{id:"feed",title:"Balıklarını besle",unit:"kez",target:4,reward:120,read:()=>state.taskStats?.feed||0},
+{id:"buy",title:"Yeni bir canlı edin",unit:"canlı",target:1,reward:180,read:()=>state.taskStats?.buy||0},
+{id:"eat",title:"Açık okyanusta küçük balık ye",unit:"balık",target:3,reward:150,read:()=>state.taskStats?.eat||0},
+{id:"earn",title:"Coin kazan",unit:"coin",target:250,reward:130,read:()=>state.taskStats?.earn||0},
+{id:"level",title:"Balıklarından birini geliştir",unit:"seviye",target:1,reward:160,read:()=>state.growth||0}
+];
+function ensureDailyMissions(){
+ const day=new Date().toLocaleDateString("en-CA");
+ if(state.dailyMissionDay!==day||!Array.isArray(state.dailyMissions)||state.dailyMissions.length!==3){
+  const pool=[...missionPool],seed=(()=>{let n=0;for(const ch of (localStorage.getItem("aqua-task-seed")||"reef-player"))n=(n*31+ch.charCodeAt(0))>>>0;return n||1})();
+  let n=(seed+Number(day.replaceAll("-",""))*2654435761)>>>0;
+  const rand=()=>{n=(1664525*n+1013904223)>>>0;return n/4294967296};
+  const chosen=[];while(chosen.length<3&&pool.length){const i=Math.floor(rand()*pool.length);chosen.push(pool.splice(i,1)[0])}
+  state.dailyMissionDay=day;state.dailyMissions=chosen.map(m=>({id:m.id,target:m.target,reward:m.reward,claimed:false}));
+  state.taskStats={feed:0,earn:0,buy:0,eat:0};save();
+ }
+}
+function showMissions(){
+ ensureDailyMissions();
+ const rows=state.dailyMissions.map(m=>{const def=missionPool.find(x=>x.id===m.id);const value=Math.min(m.target,def.read());const done=value>=m.target;return '<div class="mission-card"><div class="mission-heading"><b>'+def.title+'</b><strong>+'+m.reward+' 🪙</strong></div><div class="mission-track"><i style="width:'+Math.round(value/m.target*100)+'%"></i></div><small>'+value.toLocaleString("tr-TR")+' / '+m.target.toLocaleString("tr-TR")+' '+def.unit+'</small><button class="mission-claim" data-mission="'+m.id+'" '+(!done||m.claimed?'disabled':'')+'>'+(m.claimed?'Alındı':done?'Ödülü al':'Devam et')+'</button></div>'}).join("");
+ modal("Günlük Görevler",'<p>Her gün değişen 3 görev. Aynı gün içinde görev türleri tekrarlanmaz.</p><div class="mission-grid">'+rows+'</div>');
+}
+function claimMission(id){
+ const m=state.dailyMissions?.find(x=>x.id===id);if(!m||m.claimed)return;
+ const def=missionPool.find(x=>x.id===id);if(!def||def.read()<m.target)return toast("Görev henüz tamamlanmadı.");
+ m.claimed=true;state.coins+=m.reward;state.taskStats.earn+=m.reward;gainXp(40);save();showMissions();soundFx("treasure");toast("Görev ödülü: +"+m.reward+" coin");
+}
 
 function eventRemaining(){return Math.max(0,172800000-(Date.now()-(state.eventStartedAt||0)))}
 function clearEventBubbles(){eventBubbles.forEach(b=>{scene.remove(b);b.geometry.dispose();b.material.dispose()});eventBubbles.length=0}
@@ -32,8 +59,8 @@ function spawnTreasureBubbles(){clearEventBubbles();if(!state.eventStartedAt||st
 function collectTreasureBubble(b){const i=eventBubbles.indexOf(b);if(i<0)return;scene.remove(b);eventBubbles.splice(i,1);soundFx("bubble");state.eventProgress=Math.min(10,(state.eventProgress||0)+1);if(state.eventProgress>=10){state.coins+=500;state.gems+=50;state.eventClaimed=true;clearEventBubbles();soundFx("treasure");toast("Hazine bulundu! +500 coin · +50 elmas")}else{toast("Altın baloncuk! "+state.eventProgress+"/10");spawnTreasureBubbles()}save()}
 function showTreasureEvent(){const active=!!state.eventStartedAt&&!state.eventClaimed&&eventRemaining()>0;modal("Kayıp Okyanus Hazinesi",'<p>10 altın baloncuğu bul ve hazineyi aç!</p><div class="modal-list"><div>Toplanan baloncuk <b>'+Math.min(10,state.eventProgress||0)+'/10</b></div><div>Ödül <b>500 coin + 50 elmas</b></div></div><button class="modal-main-button" id="event-start">Hazine avını başlat / devam et</button>');$("event-start").onclick=()=>{if(state.eventClaimed)return toast("Bu etkinliği zaten tamamladın! Yeni hazine yakında.");if(!active){state.eventProgress=0;state.eventStartedAt=Date.now();state.eventClaimed=false;spawnTreasureBubbles();save()}closeModal();ensureAudio();soundFx("treasure");toast("Hazine avı başladı! Altın baloncuklara tıkla.")}}
 
-function action(name){switch(name){case"online":window.OctopusOnline?.open();break;case"pets":showPets();break;case"shop":case"catch":showShop();break;case"feed":feed();break;case"missions":showMissions();break;case"rewards":modal("Günlük Ödüller",'<p>Her gün akvaryumuna uğra, ödüllerini topla.</p><div class="modal-list"><div>Günlük giriş ödülü <b>+250 coin</b></div><div>5 besleme tamamla <b>+100 gem</b></div></div><button class="modal-main-button" id="claim">Giriş ödülünü al</button>');$("claim").onclick=()=>{if(localStorage.getItem("octopus-reward-date")===new Date().toDateString())return toast("Bugünkü ödülünü zaten aldın.");localStorage.setItem("octopus-reward-date",new Date().toDateString());state.coins+=250;save();closeModal();toast("+250 coin kazandın!")};break;case"settings":modal("Ayarlar",'<div class="modal-list"><div>Ses efektleri <b>Açık</b></div><div>Grafik kalitesi <b>Yüksek</b></div><div>Kayıt <b>Bu cihazda</b></div></div><p>Oyun ilerlemen bu tarayıcıda saklanır.</p>');break;case"admin":modal("Yönetim Paneli",'<p>Yönetici araçları yalnızca güvenli sunucu doğrulaması ve yetkili yönetici hesabı bağlandığında açılacaktır.</p><div class="modal-list"><div>Oyun durumu <b>Aktif</b></div><div>Pet türü <b>12</b></div><div>Güvenli yönetici erişimi <b>Kurulmadı</b></div></div>');break;case"aquarium":modal("Akvaryum",'<p>Canlı akvaryumun şu anda ekranda. Balıkların kendi rotalarında yüzüyor.</p><div class="modal-list"><div>Su sıcaklığı <b>24°C</b></div><div>Su kalitesi <b>Mükemmel</b></div><div>Canlı sayısı <b>'+state.pets.length+'</b></div></div>');break;case"inventory":modal("Envanter",'<div class="modal-list"><div>🐟 Balık maması <b>'+state.food+'</b></div><div>🪙 Altın para <b>'+state.coins+'</b></div><div>💎 Elmas <b>'+state.gems+'</b></div></div>');break;case"events":showTreasureEvent();break;case"leaderboard":modal("Dünya Sıralaması",'<p>En yüksek skor yapan okyanus kaşifleri.</p><div id="leaderboard-list" class="modal-list">Sıralama yükleniyor...</div>');window.OctopusOnline?.loadLeaderboard?.();break;case"events-old":modal("Okyanus Etkinliği",'<p>Etkinlik başladı! Nadir balık yakalama şansı iki katına çıktı.</p><div class="modal-list"><div>Etkinlik süresi <b>2g 14s</b></div><div>Özel ödül <b>Gizemli yumurta</b></div></div>');break}}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b){document.querySelectorAll(".side-btn").forEach(x=>x.classList.toggle("active",x===b));action(b.dataset.action);return}const buyBtn=e.target.closest("[data-buy]");if(buyBtn)buy(buyBtn.dataset.buy)});
+function action(name){switch(name){case"online":window.OctopusOnline?.open();break;case"pets":showPets();break;case"shop":showShop();break;case"catch":showShop();break;case"cosmetics":cosmeticShop();break;case"feed":feed();break;case"missions":showMissions();break;case"rewards":modal("Günlük Ödüller",'<p>Her gün akvaryumuna uğra, ödüllerini topla.</p><div class="modal-list"><div>Günlük giriş ödülü <b>+250 coin</b></div><div>5 besleme tamamla <b>+100 gem</b></div></div><button class="modal-main-button" id="claim">Giriş ödülünü al</button>');$("claim").onclick=()=>{if(localStorage.getItem("octopus-reward-date")===new Date().toDateString())return toast("Bugünkü ödülünü zaten aldın.");localStorage.setItem("octopus-reward-date",new Date().toDateString());state.coins+=250;save();closeModal();toast("+250 coin kazandın!")};break;case"settings":modal("Ayarlar",'<div class="modal-list"><div>Ses efektleri <b>Açık</b></div><div>Grafik kalitesi <b>Yüksek</b></div><div>Kayıt <b>Bu cihazda</b></div></div><p>Oyun ilerlemen bu tarayıcıda saklanır.</p>');break;case"admin":modal("Yönetim Paneli",'<p>Yönetici araçları yalnızca güvenli sunucu doğrulaması ve yetkili yönetici hesabı bağlandığında açılacaktır.</p><div class="modal-list"><div>Oyun durumu <b>Aktif</b></div><div>Pet türü <b>12</b></div><div>Güvenli yönetici erişimi <b>Kurulmadı</b></div></div>');break;case"aquarium":modal("Akvaryum",'<p>Canlı akvaryumun şu anda ekranda. Balıkların kendi rotalarında yüzüyor.</p><div class="modal-list"><div>Su sıcaklığı <b>24°C</b></div><div>Su kalitesi <b>Mükemmel</b></div><div>Canlı sayısı <b>'+state.pets.length+'</b></div></div>');break;case"inventory":modal("Envanter",'<div class="modal-list"><div>🐟 Balık maması <b>'+state.food+'</b></div><div>🪙 Altın para <b>'+state.coins+'</b></div><div>💎 Elmas <b>'+state.gems+'</b></div></div>');break;case"events":showTreasureEvent();break;case"leaderboard":modal("Dünya Sıralaması",'<p>En yüksek skor yapan okyanus kaşifleri.</p><div id="leaderboard-list" class="modal-list">Sıralama yükleniyor...</div>');window.OctopusOnline?.loadLeaderboard?.();break;case"events-old":modal("Okyanus Etkinliği",'<p>Etkinlik başladı! Nadir balık yakalama şansı iki katına çıktı.</p><div class="modal-list"><div>Etkinlik süresi <b>2g 14s</b></div><div>Özel ödül <b>Gizemli yumurta</b></div></div>');break}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b){document.querySelectorAll(".side-btn").forEach(x=>x.classList.toggle("active",x===b));action(b.dataset.action);return}const buyBtn=e.target.closest("[data-buy]");if(buyBtn)buy(buyBtn.dataset.buy);const missionBtn=e.target.closest("[data-mission]");if(missionBtn)claimMission(missionBtn.dataset.mission);const cosmeticBtn=e.target.closest("[data-cosmetic-buy]");if(cosmeticBtn)buyCosmetic(cosmeticBtn.dataset.cosmetic);const equipBtn=e.target.closest("[data-cosmetic-equip]");if(equipBtn)equipCosmetic(equipBtn.dataset.cosmetic)});
 $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 render();
 
@@ -116,6 +143,24 @@ function makeFish(id,petData=null){
   const bodyMat=new THREE.MeshPhysicalMaterial({color:c.color,map:skinTexture,bumpMap:skinTexture,bumpScale:.025,roughness:.25,metalness:.035,clearcoat:1,clearcoatRoughness:.16});
   const finMat=new THREE.MeshPhysicalMaterial({color:c.color,roughness:.32,transparent:true,opacity:.94,side:THREE.DoubleSide,clearcoat:.55});
   const body=new THREE.Mesh(fishBodyGeometry(),bodyMat);procedural.add(body);
+  // Gözlük, şapka ve ağız aksesuarları balığın kendi 3D grubuna bağlanır.
+  const worn=state.equippedCosmetics?.[petData?.id]||[];
+  worn.forEach(item=>{
+    if(item==="cap_blue"||item==="crown"){
+      const hat=new THREE.Group(),metal=item==="crown";
+      const mat=new THREE.MeshStandardMaterial({color:metal?0xffd447:0x1679d2,metalness:metal?.72:.12,roughness:metal?.24:.48});
+      const brim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.07,24),mat);brim.position.y=.48;hat.add(brim);
+      if(metal){for(let k=0;k<5;k++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,6),mat);spike.position.set((k-2)*.17,.64,0);hat.add(spike)}}
+      else{const dome=new THREE.Mesh(new THREE.SphereGeometry(.34,18,12,0,Math.PI*2,0,Math.PI/2),mat);dome.position.y=.5;hat.add(dome)}
+      hat.position.set(.38,.34,0);procedural.add(hat);
+    }else if(item==="glasses"){
+      const frameMat=new THREE.MeshStandardMaterial({color:0x172c43,metalness:.45,roughness:.25});
+      for(const side of [-1,1]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.115,.025,8,20),frameMat);lens.position.set(.7,.14,side*.31);procedural.add(lens)}
+      const bridge=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,.05),frameMat);bridge.position.set(.7,.14,0);procedural.add(bridge);
+    }else if(item==="bubble"){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,8,18),new THREE.MeshPhysicalMaterial({color:0x9ff5ff,transparent:true,opacity:.8,roughness:.1,metalness:.2}));ring.position.set(1.03,-.05,0);procedural.add(ring);
+    }
+  });
   // Kuyruk, sırt ve alt yüzgeçler
   const tailPivot=new THREE.Group();tailPivot.position.x=-.98;procedural.add(tailPivot);
   const tail=finMesh([[0,0],[-.78,.72],[-.62,.12],[-.78,-.66]],finMat);tailPivot.add(tail);
@@ -210,6 +255,24 @@ function makeFish(id,petData=null){
     window.OctopusOnline?.showError(error,"model");
   });
 }
+const cosmeticCatalog=[
+{id:"cap_blue",name:"Mavi kaptan şapkası",emoji:"🧢",price:180,type:"hat"},
+{id:"crown",name:"Deniz tacı",emoji:"👑",price:420,type:"crown"},
+{id:"glasses",name:"Mercan gözlüğü",emoji:"🕶️",price:260,type:"glasses"},
+{id:"bubble",name:"Baloncuk ağızlığı",emoji:"🫧",price:220,type:"mouth"}
+];
+function cosmeticShop(){
+ const owned=new Set(state.cosmetics||[]),equipped=selectedFish?.userData?.petData?state.equippedCosmetics?.[selectedFish.userData.petData.id]||[]:[];
+ const cards=cosmeticCatalog.map(c=>'<div class="pet-card cosmetic-card"><div class="pet-emoji">'+c.emoji+'</div><b>'+c.name+'</b><small>'+c.price+' coin</small>'+(owned.has(c.id)?'<button data-cosmetic-equip="'+c.id+'">'+(equipped.includes(c.id)?"Takılı":"Seçili balığa tak")+'</button>':'<button data-cosmetic-buy="'+c.id+'">Satın al</button>')+'</div>').join("");
+ modal("Balık aksesuarları",'<p>Önce akvaryumda bir balığa tıkla, sonra aksesuarını seç. Aksesuarlar hesabında saklanır.</p><div class="modal-grid">'+cards+'</div>');
+}
+function buyCosmetic(id){const c=cosmeticCatalog.find(x=>x.id===id);if(!c)return;if(state.cosmetics?.includes(id))return equipCosmetic(id);if(state.coins<c.price)return toast("Yeterli coin yok.");state.coins-=c.price;state.cosmetics=[...(state.cosmetics||[]),id];save();equipCosmetic(id);cosmeticShop();toast(c.name+" satın alındı!")}
+function equipCosmetic(id){
+ const fishPet=selectedFish?.userData?.petData;if(!fishPet)return toast("Önce akvaryumda bir balık seç.");
+ const current=state.equippedCosmetics?.[fishPet.id]||[];state.equippedCosmetics={...(state.equippedCosmetics||{}),[fishPet.id]:current.includes(id)?current.filter(x=>x!==id):[...current,id]};
+ save();fish.forEach(f=>{if(f.userData.petData?.id===fishPet.id){const p=f.userData.petData;scene.remove(f);const index=fish.indexOf(f);if(index>=0)fish.splice(index,1);makeFish(p.id,p)}});selectedFish=fish.find(f=>f.userData.petData?.id===fishPet.id)||selectedFish;cosmeticShop();toast("Aksesuar görünümü güncellendi.");
+}
+
 function addFish(id,petData){makeFish(id,petData)}
 state.pets.forEach(p=>makeFish(p.id,p));
 const homeFish=fish.slice();let remoteFish=[],selectedFish=fish[0]||null;
@@ -257,7 +320,7 @@ document.body.appendChild(oceanHud);
 function eatWildFish(prey){
   const i=wildFish.indexOf(prey);if(i<0)return;
   scene.remove(prey);wildFish.splice(i,1);prey.traverse(o=>{if(o.geometry)o.geometry.dispose()});
-  state.score=(state.score||0)+10;state.coins+=5;state.coinsToday+=5;state.growth=(state.growth||0)+1;
+  state.score=(state.score||0)+10;state.coins+=5;state.coinsToday+=5;state.growth=(state.growth||0)+1;state.taskStats=state.taskStats||{feed:0,earn:0,buy:0,eat:0};state.taskStats.eat++;state.taskStats.earn+=5;
   if(selectedFish?.userData?.petData&&state.growth%4===0){selectedFish.userData.petData.level=(selectedFish.userData.petData.level||1)+1;toast("Balığın büyüdü! +1 seviye")}
   gainXp(15);$("ocean-score").textContent="Skor: "+state.score;save();soundFx("bubble");
   setTimeout(()=>{if(wildFish.length<48)spawnWildFish(1)},1200);

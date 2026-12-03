@@ -34,3 +34,73 @@
 .leaderboard-row{display:flex;justify-content:space-between;gap:14px;padding:11px 12px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b;color:#e9faff}
 .leaderboard-row strong{color:#ffd36b;white-space:nowrap}
 @media(max-width:760px){#ocean-explorer-hud{top:142px;max-width:92vw;gap:9px;padding:8px 10px;font-size:10px;flex-wrap:wrap;justify-content:center}#ocean-explorer-hud small{width:100%;text-align:center}}
+
+/* Responsive game layout + accessory and mission cards */
+.online-card{padding-bottom:22px}
+.mission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mission-card{min-width:0;padding:13px;border-radius:15px;background:#ffffff14;border:1px solid #a8eaff38}
+.mission-heading{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.mission-heading strong{color:#ffdc68;white-space:nowrap}
+.mission-track{height:9px;margin:12px 0 6px;border-radius:20px;background:#001d3c;overflow:hidden}
+.mission-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#38e3bd,#55b9ff)}
+.mission-card small{color:#c5e9f7}
+.mission-claim{display:block;width:100%;margin-top:10px;padding:8px;border-radius:10px;background:linear-gradient(#ffe86c,#ffad20);color:#17335b;font-weight:900}
+.mission-claim:disabled{opacity:.48;filter:grayscale(.5)}
+.cosmetic-card{display:flex;flex-direction:column;align-items:center}
+.cosmetic-card button{width:100%}
+@media(max-width:1180px){
+ .topbar{gap:10px;padding:12px}
+ .player-card{width:255px}
+ .wallet{gap:5px}
+ .currency{min-width:105px}
+ .currency-icon{width:35px;height:35px;font-size:25px}
+ .currency b{font-size:16px}
+ .currency i{width:24px;height:24px;font-size:17px}
+ .top-actions{gap:2px}
+ .top-action{min-width:48px}
+ .top-action span{font-size:31px}
+ .top-action b{font-size:11px}
+}
+@media(max-width:900px){
+ html,body{overflow:auto}
+ .game-shell{height:100dvh;min-height:680px;overflow:hidden}
+ .topbar{height:138px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:78px 44px;gap:6px;padding:7px}
+ .player-card{width:min(100%,270px);height:74px}
+ .wallet{grid-column:1/-1;grid-row:2;position:static;margin:0;gap:6px}
+ .currency{min-width:0;flex:1}
+ .top-actions{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(38px,1fr));gap:3px}
+ .top-action{min-width:38px}
+ .top-action span{font-size:22px}
+ .top-action b{font-size:9px}
+ .side-menu{top:160px;left:7px;gap:6px}
+ .side-btn{width:58px;height:60px;border-radius:14px}
+ .side-btn span{font-size:24px}.side-btn b{font-size:9px}
+ .daily-panel{top:158px;right:7px;width:min(220px,48vw);padding:8px}
+ .daily-title{font-size:15px}.daily-title span{font-size:22px}
+ .daily-row{font-size:10px;gap:5px;margin:6px 0}
+ .event-banner{left:8px;bottom:10px;width:calc(100% - 16px);min-height:54px}
+ .bottom-actions{right:8px;bottom:76px;gap:5px}
+ .game-button.blue{width:clamp(66px,16vw,105px);height:58px}
+ .feed-button{width:clamp(105px,26vw,170px);height:74px}
+ .game-button b{font-size:12px}.feed-button b{font-size:19px}
+ #ocean-explorer-hud{top:145px;max-width:80vw}
+}
+@media(max-width:560px){
+ .game-shell{min-height:650px}
+ .player-card{width:180px;height:70px}
+ .avatar{width:54px;height:56px}.avatar span{font-size:36px}
+ .player-info>b{font-size:12px}.player-info>strong{font-size:12px}
+ .top-actions{grid-template-columns:repeat(3,minmax(35px,1fr))}
+ .top-action span{font-size:19px}.top-action b{font-size:8px}
+ .daily-panel{top:154px;width:calc(100% - 86px);right:7px}
+ .daily-row{white-space:normal}
+ .side-menu{top:154px}
+ .side-btn{width:58px;height:55px}
+ .bottom-actions{bottom:80px}
+ .event-banner{bottom:8px}
+ .modal{padding:8px}
+ .modal-card{max-height:88dvh;width:100%;padding:18px 12px}
+ .modal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mission-grid{grid-template-columns:1fr}
+ .online-card{max-height:92dvh;padding:22px 16px}
+}

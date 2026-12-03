@@ -34,7 +34,7 @@ const missionPool=[
 function ensureDailyMissions(){
  const day=new Date().toLocaleDateString("en-CA");
  if(state.dailyMissionDay!==day||!Array.isArray(state.dailyMissions)||state.dailyMissions.length!==3){
-  const pool=[...missionPool],seed=(()=>{let n=0;for(const ch of (localStorage.getItem("aqua-task-seed")||"reef-player"))n=(n*31+ch.charCodeAt(0))>>>0;return n||1})();
+  if(!localStorage.getItem("aqua-task-seed"))localStorage.setItem("aqua-task-seed",Math.random().toString(36).slice(2)+Date.now().toString(36));const pool=[...missionPool],seed=(()=>{let n=0;for(const ch of localStorage.getItem("aqua-task-seed"))n=(n*31+ch.charCodeAt(0))>>>0;return n||1})();
   let n=(seed+Number(day.replaceAll("-",""))*2654435761)>>>0;
   const rand=()=>{n=(1664525*n+1013904223)>>>0;return n/4294967296};
   const chosen=[];while(chosen.length<3&&pool.length){const i=Math.floor(rand()*pool.length);chosen.push(pool.splice(i,1)[0])}

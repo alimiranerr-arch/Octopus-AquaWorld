@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"><script type="module" src="./notice-widget.js?v=20261203-03"></script></head>
 <body data-site-id="octopus-aquaworld">
 <div class="game-shell">
-<div id="online-panel" class="online-panel hidden" role="dialog" aria-modal="true" aria-labelledby="online-title">
+<div id="online-panel" class="online-panel" role="dialog" aria-modal="true" aria-labelledby="online-title">
  <section class="online-card">
-  <button id="online-close" class="online-close" type="button" aria-label="Kapat">×</button>
+  <button id="online-close" class="online-close" type="button" hidden aria-label="Kapat">×</button>
   <div class="online-eyebrow">OCTOPUS AQUAWORLD ONLINE</div><h2 id="online-title">Okyanusa bağlan 🌐</h2>
-  <p class="online-muted">Hesabınla giriş yap, ilerlemeni buluta kaydet ve diğer oyuncuların akvaryumlarını keşfet.</p>
+  <p class="online-muted">AquaWorld’e katılmak için önce ücretsiz hesabını oluştur veya mevcut hesabınla giriş yap. Hesabın olmadan oyuna devam edemezsin.</p>
   <div id="online-auth">
    <form id="online-form">
     <label id="online-name-wrap">Oyuncu adı<input id="online-name" maxlength="16" minlength="3" placeholder="Örn. DenizKralı"></label>
@@ -84,6 +84,6 @@
   <div id="modal" class="modal hidden"><section class="modal-card"><button id="modal-close" class="modal-close">×</button><div id="modal-content"></div></section></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="online.js?v=20261128-6"></script>
+<script type="module" src="online.js?v=20261203-04"></script>
 <script type="module" src="app.js?v=20261128-16"></script>
 </body></html>

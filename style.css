@@ -104,3 +104,13 @@
  .mission-grid{grid-template-columns:1fr}
  .online-card{max-height:92dvh;padding:22px 16px}
 }
+
+.inventory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.inventory-summary>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;background:linear-gradient(145deg,#ffffff20,#ffffff0a);border:1px solid #b8eaff30}
+.inventory-summary span{font-size:24px}.inventory-summary b{font-size:18px}.inventory-summary small,.inventory-help{color:#c5e9f7}
+.inventory-list{display:grid;gap:8px;margin:10px 0 18px}
+.inventory-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:13px;background:#ffffff14;border:1px solid #b8eaff22;min-width:0}
+.inventory-icon{font-size:28px;flex-shrink:0}.inventory-details{display:flex;flex-direction:column;flex:1;min-width:0}.inventory-details b{font-size:13px}.inventory-details small{font-size:11px;color:#c5e9f7}
+.inventory-item button{padding:8px 10px;border-radius:9px;background:linear-gradient(#ffe86c,#ffad20);color:#17335b;font-size:11px;font-weight:900;flex-shrink:0}
+#modal-content h3{margin:16px 0 8px;font-size:15px}
+@media(max-width:440px){.inventory-item{gap:6px;padding:8px}.inventory-item button{font-size:10px;padding:7px}.inventory-summary>div{padding:9px 3px}}
